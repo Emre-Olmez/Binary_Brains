@@ -184,5 +184,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/007.md) · **sürüyor** — AC-07 ve AC-15 için iki özet sözleşmesi, AC-14 ve AC-16 için yetki sınırları sınandı. Android 17 test JVM'i Robolectric desteği için 21, uygulama derleme hedefi 17 kalır.
+- [P0-X](docs/changes/P0-X/008.md) · **sürüyor** — AC-07 ve AC-15 için teslim provası Windows PowerShell 5.1'de de çalışır. Ürün davranışı ve sözleşmeler değişmedi.
 <!-- /sync:X -->

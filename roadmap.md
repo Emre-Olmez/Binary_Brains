@@ -320,5 +320,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/007.md) · **sürüyor** — P0-X.06 iki temiz kurulumda geçti. P0-X.05 için aynı özet iki kez teslim edildi. Telefon kuyruğu ve ACK dönüşü A dalındaki testleri bekliyor.
+- [P0-X](docs/changes/P0-X/008.md) · **sürüyor** — P0-X.06 tamam. P0-X.05 için aynı özet iki kez teslim edildi. Telefon kuyruğu ve ACK dönüşü A dalındaki testleri bekliyor.
 <!-- /sync:X -->
