@@ -59,3 +59,24 @@ docker @run status
 - `pause` yalnız koşan, `resume` yalnız duraklamış oturumu değiştirir. `finish` duraklıyken de çalışır. Tam metre ve en az bir saniye aktif süre ister.
 - `finish` özeti doğrular ve teslim kuyruğuna aynı işlemde yazar. Biten oturum kapanır. Reddedilen her komut kaydı değiştirmez, çıkış kodu 1 ve tek hata satırı verir.
 - Bu akış demo kaynağıdır. Fiziksel saat ölçümü ve telefonun kalıcı kayıt sayısı ayrıca kanıtlanır.
+
+## Telefon provasına devir · P1-C
+
+P0 provası simülatörü `enqueue` ile besler. Aynı teslimleri oturum akışıyla üretmek için `enqueue` yerine aşağıdaki iki komut kullanılır. Çıktı ortak örnekle bayt bayt aynıdır, sonraki adımlar ve beklenen durumlar değişmez. Bu eşdeğerliği [tests/watch/test_rehearsal.py](../../tests/watch/test_rehearsal.py) korur.
+
+~~~sh
+python tools/watch-sim/cli.py start session-037 --sport running --event event-a --ngo ngo-a --at 2026-12-01T09:00:00Z
+python tools/watch-sim/cli.py finish --distance-meters 3000 --at 2026-12-01T09:20:00Z
+~~~
+
+| Adım | Komut | Beklenen |
+| --- | --- | --- |
+| İlk teslim, ACK düşer | `send > /state/first.json` | Ortak örnek |
+| Yeniden teslim | `send > /state/retry.json` | `first.json` ile aynı bayt |
+| ACK öncesi | `status` | `{"pending": 1, "delivered": 0, "attempts": 2}` |
+| Telefonun ACK'si | `ack /state/stored.json` | Çıktı yok |
+| ACK sonrası | `status` | `{"pending": 0, "delivered": 1, "attempts": 2}` |
+| Fazladan teslim | `send` | Boş |
+
+- Akışa duraklama eklenirse aktif süre 1200 sn kalır, yalnız `endedAt` bitiş zamanına kayar. Ortak örnekle birebir karşılaştıran bir kontrol bu durumda `endedAt` farkını beklemelidir.
+- `tests/e2e/` provasını bu akışa geçirmek X işidir. Saat tarafı yalnız komutları ve beklenen çıktıları sağlar.
