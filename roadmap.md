@@ -128,7 +128,7 @@ Her fazın ilk üç görevi paraleldir. **Hedef ve işlem** sütunundaki yollar 
 | --- | --- | --- | --- | --- |
 | P0-A | [ ] | Docker hazırlığı | FR-01, FR-10 · AC-07, AC-15 | Android kabuğu, sahte saat ve API, kalıcı kuyruk |
 | P0-B | [ ] | Docker hazırlığı | FR-07, FR-08 · AC-14, AC-16 | API iskeleti, ilk göç, demo rolleri, HTTP v1, güvenli log gönderimi |
-| P0-C | [ ] | Docker hazırlığı | FR-01 · AC-15 | Model ve izin matrisi, saat v1, simülatör |
+| P0-C | [x] | Docker hazırlığı | FR-01 · AC-15 | Model ve izin matrisi, saat v1, simülatör |
 | P0-X | [ ] | Hazırlık bağımsız. Kapanış için P0-A, P0-B, P0-C | FR-01, FR-08 · AC-07, AC-14–16 için temel kontroller | B, temiz kurulum ve ortak örnek doğrulaması |
 
 #### P0 doğrulama adımları
@@ -146,7 +146,7 @@ Her fazın ilk üç görevi paraleldir. **Hedef ve işlem** sütunundaki yollar 
 | P0-B.04 | [ ] | `backend/` içinde izinli olayları ağ geçidine ilet. `tests/api/` içinde log servisi kapalıyken yetki hatası ve başarılı isteği tekrarla. | İzinli bir olay aramayla bulunur. Log kesintisi API sonucunu değiştirmez. Ham istek, yanıt, kimlik ve sağlık alanları taşınmaz. |
 | P0-C.01 | [x] | `apps/watch/` içinde model, OS, SDK, imza uygunluğu, izinler, sensör ve çift yönlü mesaj tablosu | Her satırda üretici kaynağı veya gözlem ve `doğrulandı`, `desteklenmiyor` ya da `bilinmiyor` sonucu var. Koşullu profil kararı gösterilir. |
 | P0-C.02 | [x] | `contracts/watch/` altında kayıt ve ACK örnekleri. `tools/watch-sim/` içinde `python --version`, `python -m pip show jsonschema`, `Draft202012Validator.check_schema` ve `validate` | Şemalar ve örnekler geçer. Eksik revizyon, yanlış birim ve ters zaman aralığı reddedilir. |
-| P0-C.03 | [ ] | `tools/watch-sim/` ve `tests/watch/` içinde aynı özeti gönder, ilk ACK'yi düşür, yeniden başlat. | Kayıt aynı oturum ve revizyonla gider. Doğru ACK yeniden gönderimi durdurur. Sahte ölçüm gerçek sağlık deposuna yazılmaz. |
+| P0-C.03 | [x] | `tools/watch-sim/` ve `tests/watch/` içinde aynı özeti gönder, ilk ACK'yi düşür, yeniden başlat. | Kayıt aynı oturum ve revizyonla gider. Doğru ACK yeniden gönderimi durdurur. Sahte ölçüm gerçek sağlık deposuna yazılmaz. |
 | P0-X.05 | [ ] | `tests/e2e/P0/` içinde [ortak senaryoyu](#ortak-senaryo) ve yalnız test verisini yeniden kurma yöntemini kaydet. | İki şema aynı süre, mesafe, UTC aralığı ve kaynağı ifade eder. Simülatör iki kez gönderir, telefon bir kez saklar. |
 | P0-X.06 | [ ] | Boş deneme ortamında kurulum, şema, erişim ve log testlerini birleştir. | Temiz kurulum tekrarlanır. API'den gelen güvenli olay ile altyapı deneme olayı ayrı kanıtlanır. |
 
@@ -314,7 +314,7 @@ Henüz kayıt yok.
 ### C · Saat
 
 <!-- sync:C -->
-- [P0-C](docs/changes/P0-C/001.md) · **sürüyor** — P0-C.01 cihaz uygunluğu ve P0-C.02 v1 şemaları hazır. Kayıp ACK ile yeniden başlatma P0-C.03 kapsamındadır.
+- [P0-C](docs/changes/P0-C/001.md) · **tamamlandı** — P0-C.01–03 simülatör yolu tamamlandı. WATCH 5 referans profili koşullu. İki teslim tek oturuma ait, eşleşen ACK sonrasında bekleyen kayıt kalmadı.
 <!-- /sync:C -->
 
 ### X · Entegrasyon

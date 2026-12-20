@@ -164,7 +164,7 @@ Henüz kayıt yok.
 ### C · Saat
 
 <!-- sync:C -->
-- [P0-C](docs/changes/P0-C/001.md) · **sürüyor** — contracts/watch/ altında UTC, tam metre ve saniye ile tekil oturum ve revizyon denetimleri var. Simülatör bağımlılıkları tools/watch-sim/requirements.lock içinde sabittir.
+- [P0-C](docs/changes/P0-C/001.md) · **tamamlandı** — contracts/watch/ v1 şemaları ve tools/watch-sim/ altında ağsız Docker simülatörü var. Tek demo hesabına ait SQLite birimi aynı oturumu yeniden başlatmada korur. Eski ACK yeni revizyonu silemez.
 <!-- /sync:C -->
 
 ### X · Entegrasyon

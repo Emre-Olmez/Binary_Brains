@@ -177,7 +177,7 @@ Henüz kayıt yok.
 ### C · Saat
 
 <!-- sync:C -->
-- [P0-C](docs/changes/P0-C/001.md) · **sürüyor** — FR-01 ve AC-15 için demo etkinlik özeti ve kalıcı alındı yanıtı tanımlandı. Fiziksel saat kanıtı ayrı tutulur.
+- [P0-C](docs/changes/P0-C/001.md) · **tamamlandı** — FR-01 ve AC-15 için saat v1 demo kaydı ve ACK doğrulandı. Gerçek saat, imza ve izinler denenmedi. Telefon kuyruğu ve uygulama entegrasyonu A ve X kanıtı gerektirir.
 <!-- /sync:C -->
 
 ### X · Entegrasyon
