@@ -16,7 +16,7 @@ description: Binary Brains P0-X–P4-X entegrasyon kapıları, kabul kanıtları
 - P3-X. Eşzamanlı bağış, 90/100 TL uyuşmazlığı, farklı dönem, yanlış kurum, izin reddi ve canlı veri ayrımını sına.
 - P4-X. AC-01–AC-16 için her satıra geçti, kaldı veya denenmedi durumunu, komut veya gözlemi, ortamı ve engeli yaz. Üç dakikalık jüri akışını ölç. Simülatör ile fiziksel cihazı ayrı belirt.
 
-Mevcut araç zincirine göre Android derleme/lint/test, sunucu derleme ve gerçek PostgreSQL testleri, saat şema ve simülatör kontrollerini seç. Olmayan aracı başarılı sayma. Değişiklik görevinde Agent.md uyarınca yeni kaydı ve üç belgeyi sync sonrası incele. Kapsamdaki değişiklikler sahnelendiğinde `py -3 tools/docs.py check --base develop` ve `git diff --cached --check` çalıştır. Test, engel ve geri alma yolunu bildir. İnceleme yetkisi kendiliğinden push veya merge yetkisi vermez.
+Mevcut araç zincirine göre Android derleme/lint/test, sunucu derleme ve gerçek PostgreSQL testleri, saat şema ve simülatör kontrollerini seç. Olmayan aracı başarılı sayma. Değişiklik görevinde Agent.md uyarınca yeni kaydı ve üç belgeyi sync sonrası incele. Kapsamdaki değişiklikler sahnelendiğinde `docker compose run --rm docs check --base develop` ve `git diff --cached --check` çalıştır. Test, engel ve geri alma yolunu bildir. İnceleme yetkisi kendiliğinden push veya merge yetkisi vermez.
 
 ## ECC dayanakları
 

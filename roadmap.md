@@ -36,7 +36,7 @@
 
 - Her alan kendi bağımlılık kilitlerini, testlerini ve üretilen istemcilerini kendi dizininde tutar. Android ve saat için ortak kök derleme dosyası açılmaz.
 - Tek geliştirici tek görevi sahiplenir. Güncel `develop` üzerinden kısa dal açılır. Başkasının görev dalı taban alınmaz. Ortak bir kural veya aynı paragraf değişecekse X değişikliği önce birleştirilir.
-- A için `bb-android`, HTTP için `bb-api`, kazanım ve mutabakat için `bb-ledger`, C için `bb-watch`, kişisel veri ve yetki için `bb-privacy`, faz kapanışı için `bb-verify` kullanılır. Ortak sözleşmeyi tüketen alan değişikliği inceler.
+- A için `bb-android`, HTTP için `bb-api`, kazanım ve mutabakat için `bb-ledger`, C için `bb-watch`, kişisel veri ve yetki için `bb-privacy`, faz kapanışı için `bb-verify`, dal, commit, PR ve birleştirme için `bb-github` kullanılır. Ortak sözleşmeyi tüketen alan değişikliği inceler.
 
 ### Kapanış ve kanıt
 
@@ -320,5 +320,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/005.md) · **sürüyor** — Roadmap görev ve adım tablolarına Bitti sütunu eklendi. 81 satırdan P0-X.01–04 kayıt 004 kanıtıyla [x], diğerleri [ ]. P0-X.05–06 ile P0-A/B/C teslimleri açık.
+- [P0-X](docs/changes/P0-X/006.md) · **sürüyor** — Alan becerileri listesine dal, commit, PR ve birleştirme için bb-github eklendi. P0-X.05–06 ile P0-A/B/C teslimleri açık kalıyor.
 <!-- /sync:X -->
