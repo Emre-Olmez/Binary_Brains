@@ -94,6 +94,7 @@ Mesafe metre, puan binde birim, para kuruş cinsinden tutulur. Kesirler birikir.
 | --- | --- | --- |
 | Android SDK | `minSdk = 24`, `compileSdk = 37`, `targetSdk = 37` | En düşük telefon sürümünü WorkManager belirler. API 24 ve 37 üzerinde çevrimdışı kuyruğu sına. |
 | Derleme | Android Gradle Plugin `9.2.1`, Gradle Wrapper `9.7.0`, JDK `17`, SDK Build Tools `36.0.0` | AGP'nin varsayılan Build Tools sürümünü kullan. Java ve Kotlin JVM hedeflerini `17` yap. |
+| Android birim testleri | Robolectric `4.18.1`, test JVM'i `21` | Android 17 desteği için ayrı test süreci kullan. API 24 ve 37 sonuçlarını, fiziksel cihaz ve emülatör kanıtlarından ayrı raporla. |
 | Kotlin ve Compose derleyicisi | Kotlin `2.4.21`, `org.jetbrains.kotlin.plugin.compose` `2.4.21`, `com.google.devtools.ksp` `2.3.16` | AGP'nin yerleşik Kotlin desteğini kullan. Compose eklentisini `apps/android/build.gradle.kts` içindeki `plugins` bloğunda sürüm kataloğundan al. `org.jetbrains.kotlin.android` veya kapt ekleme. |
 | Arayüz | `androidx.compose:compose-bom` `2026.09.00`, `activity-compose` `1.13.1`, `lifecycle-runtime-compose` ve `lifecycle-viewmodel-compose` `2.11.1` | Compose UI ve Material 3 sürümlerini BOM yönetir. Activity ve Lifecycle ayrı sabitlenir. |
 | Kalıcı kuyruk | Room `2.8.5`, WorkManager `2.12.0` | `room-runtime` ve KSP ile `room-compiler` aynı sürümde kalır. `work-runtime` bekleyen kaydı yeniden gönderir. Alındı yanıtı (ACK) kalıcı yazımdan sonra döner. AC-07, AC-15 |
@@ -183,5 +184,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/006.md) · **sürüyor** — Ürün davranışı, FR ve AC satırları değişmedi. Yeni beceri yalnız Git ve GitHub teslim sürecini tanımlar. Kabul senaryoları çalıştırılmadı.
+- [P0-X](docs/changes/P0-X/007.md) · **sürüyor** — AC-07 ve AC-15 için iki özet sözleşmesi, AC-14 ve AC-16 için yetki sınırları sınandı. Android 17 test JVM'i Robolectric desteği için 21, uygulama derleme hedefi 17 kalır.
 <!-- /sync:X -->
