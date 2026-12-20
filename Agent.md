@@ -158,7 +158,7 @@ Henüz kayıt yok.
 ### B · Backend
 
 <!-- sync:B -->
-- [P0-B](docs/changes/P0-B/001.md) · **sürüyor** — infra/api/compose.yaml içinde api-sdk kapsayıcısı, merkezi NuGet sürümleri, EF araç bildirimi ve bağımlılık kilitleri var.
+- [P0-B](docs/changes/P0-B/001.md) · **sürüyor** — Docker'da api-migrate göçü ayrı yetkiyle uygular. API, bb_app ile yalnız katalog okur. Eksik şema hazırlık denetimini geçmez.
 <!-- /sync:B -->
 
 ### C · Saat

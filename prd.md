@@ -171,7 +171,7 @@ Henüz kayıt yok.
 ### B · Backend
 
 <!-- sync:B -->
-- [P0-B](docs/changes/P0-B/001.md) · **sürüyor** — AC-14 ve AC-16 için API, yalnız kısıtlı bb_app rolüyle veri ağına bağlanır.
+- [P0-B](docs/changes/P0-B/001.md) · **sürüyor** — AC-14 ve AC-16 için ilk göçte yalnız sentetik roller ve üç kurum üretilir. Bu aşamada bakiye yoktur.
 <!-- /sync:B -->
 
 ### C · Saat

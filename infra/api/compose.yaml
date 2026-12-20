@@ -1,4 +1,49 @@
+x-api-image: &api-image
+  image: ${COMPOSE_PROJECT_NAME}-api:p0
+  pull_policy: never
+  logging:
+    driver: local
+    options: { max-size: "5m", max-file: "3" }
+
 services:
+  api-migrate:
+    <<: *api-image
+    command: ["dotnet", "Api/bin/Release/net10.0/Api.dll", "--migrate"]
+    networks: [data]
+    volumes: [db-data:/run/admin:ro]
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *api-image
+    build:
+      context: .
+      dockerfile: infra/api/Dockerfile
+    command: ["dotnet", "Api/bin/Release/net10.0/Api.dll"]
+    user: "1654:1654"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Demo
+      ASPNETCORE_HTTP_PORTS: "8080"
+    networks: [data, events]
+    volumes: [app-secret:/run/app-secret:ro]
+    depends_on:
+      db: { condition: service_healthy }
+      api-migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health/ready"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+
+  api-tests:
+    <<: *api-image
+    profiles: [tools]
+    command: ["dotnet", "test", "-c", "Release", "--no-build"]
+    networks: [data, events]
+    volumes: [app-secret:/run/app-secret:ro]
+    depends_on:
+      api: { condition: service_healthy }
+
   api-sdk:
     image: mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
     profiles: [tools]
