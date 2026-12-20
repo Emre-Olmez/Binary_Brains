@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 362" width="1360" height="362" role="img" aria-labelledby="title desc">
+  <title id="title">MoveFor · Her adım bir destek.</title>
+  <desc id="desc">Gölün üzerinden yükselen güneş, çam ağaçlarının arasında bir koşu parkuru ve bir yelkenli.</desc>
+  <defs>
+    <clipPath id="edge"><rect width="1360" height="362" rx="28"/></clipPath>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#a4dfd2"/><stop offset="1" stop-color="#fff3be"/>
+    </linearGradient>
+    <linearGradient id="lake" x2=".25" y2="1">
+      <stop stop-color="#84d6c7"/><stop offset="1" stop-color="#399d91"/>
+    </linearGradient>
+    <linearGradient id="pine" x2="1" y2="1">
+      <stop stop-color="#082f2b"/><stop offset="1" stop-color="#075747"/>
+    </linearGradient>
+    <path id="fir" d="M0 0l-9 19 5-2-10 16 6-2-10 17 15-3v10h6V45l15 3L8 31l6 2L4 17l5 2Z"/>
+    <path id="contour" d="M350 420Q342 314 464 267T575 118T705-51"/>
+  </defs>
+  <g clip-path="url(#edge)">
+    <path fill="url(#sky)" d="M0 0h1360v207H0z"/>
+    <circle cx="1091" cy="105" r="87" fill="#fff1b1" opacity=".38"/>
+    <circle cx="1091" cy="105" r="68" fill="#ffbb61"/>
+    <path fill="#fff8d4" d="M700 71q38-19 78-10 28-40 78-2 36-5 58 12ZM1131 102q35-17 61-12 21-34 66 0l55 12Z"/>
+    <path fill="#92bfb0" d="M566 113L728 86l60 34 101-68 104 79 32-17 90 51 87-59 32 14 66-51 83 42v106H566Z"/>
+    <path fill="#f4f6d0" d="M830 92l59-40 56 43-48-22-14 13-11-5-22 17 6-14ZM1260 100l40-31 41 21-39-9-16 16 3-12Z"/>
+    <path fill="#519782" d="M600 53l165 72 71-19 44 23 48-9 110 51 114-8 103-43 40 7 68-38v117H600Z"/>
+    <path fill="#216b5d" d="M560 116q127-80 234 20l79 19 94 10 102 27 120-29 31 4q107-48 165-44v100H560Z"/>
+    <path fill="url(#lake)" d="M0 192h1360v170H0z"/>
+    <path fill="#ffeaab" d="M1020 193h128l-39 4h-78Zm29 9h115l-67 4-39-1Zm-2 11h71l-34 4Zm-16 10 132 2-107 4Zm22 15 85 1-53 4Zm-22 14 113 2-67 4Z"/>
+    <path fill="#cff1dc" d="M802 209h143l-74 4Zm388 11h110l-75 3Zm-333 37h143l-72 4Zm87 16h100l-72 3Z"/>
+    <path fill="#184e42" d="M922 247h55l-10 7h-36Z"/>
+    <path fill="#fffcea" d="M952 198v45h-29Zm4 12v33h20Z"/>
+    <path fill="#287451" d="M1360 160q-84 12-139 52l-78 9h217Z"/>
+    <path fill="#93c55e" d="M1360 196c-57 19-131 23-149 49-56 40-241 21-400 117h549Z"/>
+    <path fill="#fff1bc" d="M1360 226c-204 3-102 53-208 65-191 19-173 43-207 71h88c-14-26 57-39 136-56 105-21 26-65 191-80Z"/>
+    <path fill="#155345" d="M531 128q108 4 276 95l76 14-133 13 91 31 112 17-211 64H531Z"/>
+    <g fill="#155345">
+      <use href="#fir" transform="translate(736 141) scale(2.1)"/><use href="#fir" transform="translate(774 170) scale(1.45)"/>
+      <use href="#fir" transform="translate(803 187)"/><use href="#fir" transform="translate(1252 163)"/>
+      <use href="#fir" transform="translate(1280 131) scale(1.6)"/><use href="#fir" transform="translate(1325 111) scale(2)"/>
+    </g>
+    <path fill="#0b453a" d="M1140 362q130-55 220-97v97Z"/>
+    <g fill="#0b453a">
+      <use href="#fir" transform="translate(1346 163) scale(2.8)"/><use href="#fir" transform="translate(1300 213) scale(1.95)"/>
+      <use href="#fir" transform="translate(1257 248) scale(1.6)"/><use href="#fir" transform="translate(1223 282)"/>
+    </g>
+    <path fill="none" stroke="#134f46" stroke-width="3.5" stroke-linecap="round" d="M952 55q9-1 15 7 2-10 14-13m-9 27q8-2 12 5 1-7 9-10m-81-36q7-1 11 5 2-7 9-9"/>
+    <path fill="#d4f68b" d="M0 0h785C659 121 846 242 685 362H0Z"/>
+    <path fill="url(#pine)" d="M0 0h766C650 120 824 240 655 362H0Z"/>
+    <g fill="none" stroke="#83ddaa" stroke-width="1.3" opacity=".13">
+      <use href="#contour"/><use href="#contour" x="24"/><use href="#contour" x="48"/><use href="#contour" x="72"/>
+      <use href="#contour" x="96"/><use href="#contour" x="120"/><use href="#contour" x="144"/><use href="#contour" x="168"/>
+    </g>
+    <!-- MoveFor mark from backend/Api/wwwroot/mark-inverse.svg. -->
+    <g transform="translate(66 101) scale(1.19)">
+      <path fill="#D7FA82" d="M6 39C4 14 35 2 52 23C77 -1 107 19 93 45C85 61 61 78 41 91L30 78L71 33L19 63L11 52L43 39Z"/>
+      <path fill="#58E5B6" d="M6 39C4 14 35 2 52 23L43 39Z"/>
+      <path fill="#30C79D" d="M11 52L71 33L19 63Z"/>
+    </g>
+    <g font-family="Arial, Helvetica, sans-serif">
+      <text x="193" y="197" fill="#fff" font-size="112" font-weight="800" letter-spacing="-6">MoveFor</text>
+      <text x="79" y="268" fill="#d7fa82" font-size="43" font-weight="600" letter-spacing="-1">Her adım bir destek.</text>
+    </g>
+  </g>
+</svg>
