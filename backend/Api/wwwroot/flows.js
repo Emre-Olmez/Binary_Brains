@@ -89,11 +89,11 @@ function playerCard(e){
  const canRun=s.progress<e.goalMetres
  const view=`<div class="info"><div class="between"><b>${num(s.progress/1000)} / ${km(e.goalMetres)}</b>${canRun?km(e.goalMetres-s.progress)+' kaldı':'Hedef tamamlandı'}</div>
  ${meter(s.progress,e.goalMetres)}</div><b class="amount">${s.available} puan</b>
- <p>Sponsor karşılığı · ${tl(s.available*10)}</p>
- ${budget(e.id)<=used(e.id)?'<small>Sponsor bütçesi bekleniyor. Puanların korunuyor.</small>':''}`
+ <p>Bu STK’ya ayrılmış puanların</p>
+ ${budget(e.id)<=used(e.id)?'<small>Etkinlik desteği bekleniyor. Puanların korunuyor.</small>':''}`
  return card(e,ok?
  (!detail?btn('detail:'+e.id,'Etkinlik ayrıntıları','link','arrow'):'')+
- (give?btn('give:'+e.id,'Puan bağışla','primary','heart'):'')+(canRun?btn('record:'+e.id,'Mesafe kaydet',give?'':'primary','plus'):btn('go:history','Geçmişi gör')):
+ (give?btn('give:'+e.id,'Puan bağışla','primary','heart'):'')+(canRun&&e.startsOn>db.demoDate?'<small>Etkinlik henüz başlamadı.</small>':canRun?btn('session:'+e.id,'Aktivite başlat',give?'':'primary','plus'):btn('go:history','Geçmişi gör')):
  btn('join:'+e.id,'Etkinliğe katıl','primary'),ok?view:`<p>Kazandığın puanları yalnızca ${nameOf(e.ngoId)} için kullanabilirsin.</p>`)
 }
 function player(){
@@ -107,11 +107,13 @@ function player(){
  }else if(page==='events'){
  body=`<h1>Etkinlikler</h1><div class="actions">${btn('filter:','Keşfet',!filter?'active':'')}${btn('filter:mine','Katıldıklarım',filter?'active':'')}</div>`+
  ((filter?own:mine).map(e=>card(e,btn('detail:'+e.id,joined(e.id,actor.id)?'İlerlemeyi gör':'Etkinliği incele'))).join('')||blank('Etkinlik bulunamadı.',btn('filter:','Keşfet')))
+ }else if(page==='inbox'){
+ body='<h1>Sonuçlar</h1>'+(results()||blank('Katkı sunduğun dönem sonuçları burada görünecek.'))
  }else{
  const entries=[...donations,...db.activities.filter(a=>a.userId===actor.id)].sort((a,b)=>b.at.localeCompare(a.at))
  body=`<h1>Geçmiş</h1><div class="actions">${['Tümü','Aktiviteler','Bağışlar'].map((t,i)=>btn('filter:'+i,t,(Number(filter)||0)===i?'active':'')).join('')}</div>`+
  (entries.filter(d=>!Number(filter)||(filter==='1'?d.metres:!d.metres)).map(r=>`<div class="panel pad stack"><div class="between"><b>${esc(event(r.eventId).title)}</b>${date(r.at,true)}</div>
- ${r.metres?`<p>Elle kayıt · ${km(r.metres)} · ${km(r.counted)} sayıldı</p><b>+${r.points} puan</b>`:`<p>${nameOf(event(r.eventId).ngoId)} · ${r.points} puan</p><b>${tl(r.amountKurus)} bağış</b>`}</div>`).join('')||blank('İlk kaydın burada görünecek.',btn('go:events','Etkinlikleri keşfet')))
+ ${r.metres?`<p>${r.source||'Elle beyan'} · ${km(r.metres)} · ${km(r.counted)} sayıldı</p><b>+${r.points} puan</b>`:`<p>${nameOf(event(r.eventId).ngoId)} · ${r.points} puan</p><b>${Object.values(r.shares).map(v=>phaseNames[db.periods[v.period].stage]).join(' · ')||'Bekliyor'}</b>`}</div>`).join('')||blank('İlk kaydın burada görünecek.',btn('go:events','Etkinlikleri keşfet')))
  }
  return `<main class="player"><div class="between">${logo}<div class="row">${btn('demo','Demo','demobtn')}${btn('account',actor.name.split(' ')[0]+icon('down'),'bare')}</div></div>${body}<nav>${nav()}</nav></main>`
 }
@@ -121,6 +123,8 @@ function render(){
  if(!mobile){
  if(detail)body=eventDetail(event(detail))
  else if(page==='home')body=ngo?ngoHome():firmHome()
+ else if(page==='periods')body=periodsPage()
+ else if(page==='report')body=report()
  else if(page==='events')body=eventList()
  else if(page==='create')body=create()
  else if(page==='offers')body=offersPage()
@@ -154,7 +158,7 @@ function finish(text,to=page){
 }
 function amountInput(e,give,val=''){
  const s=stats(e.id,actor.id)
- popup(give?'Puan bağışı':'Mesafe kaydet',`<form id="${give?'give':'record'}" data-event="${e.id}">
+ popup(give?'Puan bağışı':'Etkinlik beyanı',`<form id="${give?'give':'record'}" data-event="${e.id}">
  <div><h3>${esc(e.title)}</h3><p>${nameOf(e.ngoId)}</p></div>
  ${give?`<div class="between">${s.available} puan hazır ${btn('all:'+s.available,'Tümünü seç','link')}</div>`:
  `<p>${sports[e.sport]} · ${km(e.goalMetres-s.progress)} kaldı</p>`}
@@ -169,14 +173,14 @@ function estimate(){
  let warn=''
  if(give){
  if(!/^[0-9]+$/.test(raw)||n<=0||n>s.available)warn=`1 ile ${s.available} arasında tam puan gir.`
- else if(n*10>budget(id)-used(id))warn='Sponsor bütçesi bu tutarı karşılamıyor. Puanların hesabında kaldı.'
+ else if(n*10>budget(id)-used(id))warn='Etkinlik için yeterli destek yok. Puanların hesabında kaldı.'
  }else if(!/^[0-9]{1,3}([.,][0-9]{1,3})?$/.test(raw)||n<=0||n>200)warn='0,001 ile 200 km arasında bir mesafe gir.'
- $('#estimate').textContent=!raw?(give?'Bağışlamak istediğin puanı gir.':'Elle kaydettiğin mesafeyi gir.'):warn||(give?`${n} puan = ${tl(n*10)} · ${s.available-n} puan kalacak.`:`${km(m)} kaydedilecek. ${km(count)} hedefe sayılacak. Tahmini ${Math.floor(count*rates[event(id).sport]/1000)} puan.`)
+ $('#estimate').textContent=!raw?(give?'Bağışlamak istediğin puanı gir.':'Elle kaydettiğin mesafeyi gir.'):warn||(give?`${n} puan · ${s.available-n} puan kalacak.`:`${km(m)} kaydedilecek. ${km(count)} hedefe sayılacak. Tahmini ${Math.floor(count*rates[event(id).sport]/1000)} puan.`)
  f.querySelector('[type=submit]').disabled=!!warn
  return warn?0:give?n:m
 }
 function confirmAction(t,copy,action,label,back='close'){
- popup(t,`<div class="stack">${copy}<small>Demo · Gerçek ödeme yapılmaz.</small>${btn(action,label,'primary')}${btn(back,back==='close'?'Vazgeç':'Düzenle')}</div>`)
+ popup(t,`<div class="stack">${copy}<small>${mobile?'Demo · Örnek puanlar':'Demo · Gerçek ödeme yapılmaz.'}</small>${btn(action,label,'primary')}${btn(back,back==='close'?'Vazgeç':'Düzenle')}</div>`)
 }
 function failure(){
  if(!failNext)return false
@@ -217,8 +221,8 @@ document.addEventListener('submit',ev=>{
  }else if(f.id==='give'){
   const n=estimate()
   if(n)confirmAction('Bağışını incele',`<div><h3>${esc(event(id).title)}</h3><p>${nameOf(event(id).ngoId)}</p></div>
-   <div class="info">${n} puan = ${tl(n*10)} · ${stats(id,actor.id).available-n} puan kalacak.</div>
-   <p>Sponsor bütçesinden karşılanır.</p>`,'confirm:'+id+':'+n,n+' puan bağışla','give:'+id+':'+n)
+   <div class="info">${n} puan · ${stats(id,actor.id).available-n} puan kalacak.</div>
+   <p>Yalnızca bu etkinliğe ait puanlar kullanılacak.</p>`,'confirm:'+id+':'+n,n+' puan bağışla','give:'+id+':'+n)
  }else if(f.id==='record'){
   const m=estimate()
   if(m&&!failure()&&record(id,actor.id,m)){
@@ -236,6 +240,8 @@ document.addEventListener('click',ev=>{
  const [a,id,x,y]=button.dataset.do.split(':')
  if(a==='close'){modal.close();return}
  if(a==='menu'){$('#rail').classList.toggle('open');return}
+ if(a==='stage'||a==='commitStage'){transition(id,Number(x),a==='commitStage');return}
+ if(a==='session'){activity(id,x);return}
  if(a==='demo'){
  popup('Demo ayarları',`<div class="stack"><p>Yalnız bu tarayıcıdaki örnek veriler kullanılır.</p>${btn('account','Hesap değiştir','primary','people')}
  <h3>Senaryolar</h3><div class="choices">${Object.entries(demoScenes).map(([key,t])=>btn('scene:'+key,t,key===db.scene?'active':'',key===db.scene?'check':'')).join('')}</div>
@@ -271,16 +277,19 @@ document.addEventListener('click',ev=>{
  if((!y||req)&&sponsor(id,actor.id,Number(x),req))finish('Sponsorluk kaydedildi.','home')
  }else if(a==='join'){
  if(failure())return
- join(id,actor.id);finish('Katıldın. İlk mesafeni kaydedebilirsin.','home')
+ if(mine.some(e=>e.id!==id&&joined(e.id,actor.id)&&stats(e.id,actor.id).progress<e.goalMetres&&e.startsOn<=event(id).endsOn&&event(id).startsOn<=e.endsOn)){
+ popup('Etkinlik tarihleri çakışıyor','Aynı anda yalnızca bir etkinlik aktif olabilir.');return
+ }
+ join(id,actor.id);finish('Katıldın. Aktivite başlatabilirsin.','home')
  }else if(a==='give'||a==='record')amountInput(event(id),a==='give',x)
  else if(a==='all'){$('#give').elements.quantity.value=id;estimate()}
  else if(a==='confirm'){
  if(failure())return
  if(donate(id,actor.id,Number(x))){
   save();go('home')
-  popup(x+' puan bağışladın',`<div class="stack"><div class="info">Senin katkın · ${tl(Number(x)*10)}</div><b>Etkinlik toplamı · ${tl(used(id))}</b>
-  <small>Gerçek ödeme yapılmaz.</small>${btn('go:history','Geçmişi gör','primary')}${btn('close','Bugüne dön')}</div>`)
- }else popup('Bağış tamamlanamadı','Puanlarını ve sponsor bütçesini kontrol et.')
+  popup(x+' puan bağışladın',`<div class="stack"><div class="info">Senin katkın · ${x} puan</div><b>Etkinlik toplamı · ${num(used(id)/10)} puan</b>
+  <small>Sonuç yayımlandığında burada görebilirsin.</small>${btn('go:history','Geçmişi gör','primary')}${btn('close','Bugüne dön')}</div>`)
+ }else popup('Bağış tamamlanamadı','Kullanılabilir puanlarını kontrol et.')
  }
  if(a!=='menu')$('#rail')?.classList.remove('open')
 })

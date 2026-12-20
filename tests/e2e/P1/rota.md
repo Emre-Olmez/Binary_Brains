@@ -12,8 +12,9 @@ docker run -d --name rota-design --rm -p 127.0.0.1:8091:80 -v "$($PWD.Path)/back
 
 ## Denemeler
 
-- İlk kullanımda Ayşe, Burdur’a katılır. Katılım 0 puan, 3 km 30 puan üretir. 31 puanı ve çift onayı engelle. Geri dönünce 30 puan kalmalı. Onayda tek bağış, 100 TL toplam ve 400 TL kalan bütçe görünmeli.
+- İlk kullanımda Ayşe, Burdur’a katılır. Katılım 0 puan, Aktivite başlat içindeki saat simülasyonunu başlat, duraklat, sürdür ve bitir. 3 km 30 puan üretir. 31 puanı ve çift onayı engelle. Geri dönünce 30 puan kalmalı. Onayda tek bağış, katılımcıya 1.000 puan, kurum paneline 100 TL toplam ve 400 TL kalan bütçe görünmeli.
 - STK kaydında etkinlik oluştur. Önizleme ve katılımcı keşfi aynı adı göstermeli. Kuzey Gıda’ya teklif gönder. Kuzey Gıda olarak reddet. Taahhüt değişmemeli.
 - Sponsor bekliyor durumunda Anadolu Enerji 300 TL isteğe 250 TL taahhüt etsin. Ayşe 20 puan bağışlasın. Kalan 248 TL olmalı. İkinci kez karar verilememeli.
+- Genel bakışta son bağış satırları görünmemeli. Ayrı Bağışlar sayfasını kontrol et. Firma dönemini kapatıp STK hesabıyla eksik tahsilatı işaretle. Tam teyitten önce sonuç açılmamalı. Yayından sonra katılımcı hesabında yalnızca kendi dönemine ait sonuç görünmeli.
 - İki farklı STK ve firma arasında geçişte özel kayıtlar birbirine karışmamalı. Mert, Ayşe’nin geçmişini görmemeli.
 - 320, 390, 768 ve 1440 px genişlikte taşma, klavye ile çalışma, odak ve kapatılan panelden geri dönüşü denetle. Sıfır bütçede sonsuz veya tanımsız değer görünmemeli.

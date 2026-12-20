@@ -47,15 +47,16 @@ function save(){try{localStorage.setItem(localKey,JSON.stringify(db))}catch{}}
 try{ db=JSON.parse(localStorage.getItem(localKey)) }catch{}
 if(!db||!demoScenes[db.scene]){reset('show');save()}
 function scope(){
+  assignPoints()
   ngo=actor.role==='ngo';firm=actor.role==='company';mobile=actor.role==='user'
   mine=db.events.filter(e=>!ngo||e.ngoId===actor.id)
   offers=db.requests.filter(r=>ngo?mine.some(e=>e.id===r.eventId):r.companyId===actor.id)
   donations=db.donations.filter(d=>mine.some(e=>e.id===d.eventId)&&(!mobile||d.userId===actor.id))
   index=Math.min(index,Math.max(0,mine.length-1))
 }
-const menu=()=>mobile?[['home','home','Bugün'],['events','flag','Etkinlikler'],['history','clock','Geçmiş']]:
- ngo?[['home','grid','Genel bakış'],['events','calendar','Etkinlikler'],['offers','handshake','Sponsorluklar'],['gifts','heart','Bağışlar']]:
- [['home','grid','Genel bakış'],['offers','handshake','STK teklifleri'],['events','calendar','Etkinlikler']]
+const menu=()=>mobile?[['home','home','Bugün'],['events','flag','Etkinlikler'],['history','clock','Geçmiş'],['inbox','bell','Sonuçlar']]:
+ ngo?[['home','grid','Genel bakış'],['events','calendar','Etkinlikler'],['offers','handshake','Sponsorluklar'],['gifts','heart','Bağışlar'],['periods','wallet','Dönemler']]:
+ [['home','grid','Genel bakış'],['offers','handshake','STK teklifleri'],['events','calendar','Etkinlikler'],['periods','wallet','Dönemler'],['report','pie','Araştırma']]
 function nav(){
   const pending=offers.filter(o=>o.status==='pending').length
   return menu().map(([id,k,t])=>btn('go:'+id,t+(id==='offers'&&pending?`<i>${pending}</i>`:''),page===id||page==='create'&&id==='events'?'active':'',k)).join('')
@@ -121,18 +122,114 @@ function ngoHome(){
  const total=mine.reduce((s,e)=>s+budget(e.id),0),given=sum(donations)
  const count=mine.reduce((s,e)=>s+members(e.id).length,0)
  return `<div class="stats">${kpi('wallet','sage','Sponsor taahhüdü',money(total))}${kpi('heart','rose','Bağışa dönüşen',money(given))}${kpi('pie','gold','Kalan bütçe',money(total-given))}${kpi('people','violet','Toplam katılım',num(count))}</div>
- <div class="split">${chart(donations)}${highlight(mine[index])}</div>
- <section class="panel list">${heading('Son bağışlar','go:gifts')}${gifts(donations.slice(0,5),true)}</section>`
+ <div class="split">${chart(donations)}${highlight(mine[index])}</div>`
 }
 function firmHome(){
  const rows=mine.filter(e=>sponsors(e.id).some(s=>s.companyId===actor.id)).map(e=>{
   const amount=sum(sponsors(e.id).filter(s=>s.companyId===actor.id))
-  return {e,amount,share:Math.round(used(e.id)*amount/budget(e.id))}
+  return {e,amount,share:related(db.donations,e.id).reduce((v,d)=>v+(d.shares[actor.id]?.points||0)*10,0)}
  })
  const total=sum(rows,'amount'),given=sum(rows,'share')
  const pending=offers.filter(r=>r.status==='pending')
- return `<div class="stats">${kpi('wallet','sage','Toplam taahhüt',money(total))}${kpi('heart','rose','Oransal demo payı',money(given))}${kpi('pie','gold','Kalan pay',money(total-given))}${kpi('send','violet','Bekleyen teklif',pending.length)}</div>
+ return `<div class="stats">${kpi('wallet','sage','Toplam taahhüt',money(total))}${kpi('heart','rose','Kullanılan pay',money(given))}${kpi('pie','gold','Kalan pay',money(total-given))}${kpi('send','violet','Bekleyen teklif',pending.length)}</div>
  ${pending.length?`<section class="callout"><div><h2>${pending.length} teklif yanıt bekliyor</h2><p>${esc(event(pending[0].eventId).title)} · ${tl(pending[0].amountKurus)}</p></div>${btn('go:offers','Teklifleri incele'+icon('arrow'),'lime')}</section>`:''}
  <section class="panel list">${heading('Sponsorluklarım','go:events','Etkinliklere git')}
  ${table(['Etkinlik','STK','Taahhüdüm','Etkinlikte kullanılan','Firma payı'],rows.map(({e,amount,share})=>[btn('detail:'+e.id,esc(e.title),'link'),nameOf(e.ngoId),tl(amount),tl(used(e.id))+' / '+tl(budget(e.id)),tl(share)]))}</section>`
+}
+
+// Allocate whole points against existing commitments, oldest first. Closed periods never change.
+function assignPoints(){
+ db.periods??=[]
+ if(db.donations.every(d=>d.shares))return
+ const rooms={}
+ for(const s of db.sponsorships){
+  const pool=rooms[s.eventId]??={}
+  pool[s.companyId]=(pool[s.companyId]||0)+s.amountKurus/10
+ }
+ for(const d of db.donations)if(d.shares){
+  for(const [company,v] of Object.entries(d.shares))rooms[d.eventId][company]-=v.points
+ }
+ for(const d of db.donations.slice().reverse()){
+  if(d.shares)continue
+  const ngoId=event(d.eventId).ngoId
+  let left=d.points
+  d.shares={}
+  for(const [companyId,limit] of Object.entries(rooms[d.eventId]||{})){
+   const points=Math.min(limit,left)
+   if(points<=0)continue
+   const pair=db.periods.filter(p=>p.ngoId===ngoId&&p.companyId===companyId)
+   let p=pair.find(p=>p.stage===0)
+   if(!p){
+    p={id:db.periods.length,number:pair.length+1,companyId,ngoId,points:0,stage:0,at:d.at}
+    db.periods.push(p)
+   }
+   p.points+=points
+   d.shares[companyId]={points,period:p.id}
+   rooms[d.eventId][companyId]-=points
+   left-=points
+  }
+ }
+}
+const phaseNames=['Açık dönem','Teyit bekleniyor','İncelemede','Tahsil edildi','Yayımlandı']
+function periodsPage(){
+ const rows=db.periods.filter(p=>p.companyId===actor.id||p.ngoId===actor.id)
+ return `<p>Simülasyon · Örnek aylık sözleşmeler. Gerçek transfer yapılmaz.</p>
+ <div class="cards">${rows.map(p=>`<article class="panel pad stack">
+ <div class="between"><small>Dönem ${p.number} · ${date(p.at)}</small>${badge(phaseNames[p.stage],p.stage===2?'pending':'live')}</div>
+ <h2>${nameOf(ngo?p.companyId:p.ngoId)}</h2>
+ <div class="info"><h2>${tl(p.points*10)}</h2>${num(p.points)} puan</div>
+ ${p.ref?'<p>Referans · '+p.ref+'</p>':''}
+ ${p.stage===2?'<b>İnceleme sürüyor · '+tl(p.points*9)+' alındı. Tam tutar doğrulanana kadar yayın yapılamaz.</b>':''}
+ ${firm&&p.stage===0?btn('stage:'+p.id+':1','Ödeme bildir','primary'):
+ ngo&&[1,2].includes(p.stage)?btn('stage:'+p.id+':3','Tam tutarı doğrula','primary')+(p.stage===1?btn('stage:'+p.id+':2','Eksik tutar bildir'):''):
+ ngo&&p.stage===3?btn('stage:'+p.id+':4','Sonucu yayımla','primary'):
+ '<p>'+['Firma bildirimi bekleniyor.','STK teyidi bekleniyor.','Düzeltme bekleniyor.','Yayın bekleniyor.','Katkı sahiplerine iletildi.'][p.stage]+'</p>'}
+ </article>`).join('')||blank('Henüz bu hesaba ait bir dönem yok.')}</div>`
+}
+function transition(id,target,confirmed){
+ const p=db.periods[id]
+ if(!p||!(p.stage===0&&target===1&&actor.id===p.companyId||
+ actor.id===p.ngoId&&((target===2&&p.stage===1)||(target===3&&[1,2].includes(p.stage))||(target===4&&p.stage===3))))return
+ const label=['','Ödeme bildir','Eksik tutar bildir','Tam tutarı doğrula','Sonucu yayımla'][target]
+ if(!confirmed){
+  confirmAction(label,`<div class="info">${nameOf(p.ngoId)} · Dönem ${p.number}<br>${num(p.points)} puan · ${tl(p.points*10)}</div><p>${['','Dönem kapanacak. Yeni bağışlar bir sonraki döneme aktarılacak.',tl(p.points*9)+' alındı. Yayın engellenecek.','Tutar, dönem ve referans eşleşiyor.','Yalnızca bu döneme katkısı olanlara bildirim gidecek.'][target]}</p>`,'commitStage:'+id+':'+target,label)
+  return
+ }
+ if(failure())return
+ if(target===1)p.ref='DEMO-'+(100+p.id)
+ p.stage=target
+ finish(phaseNames[target],'periods')
+}
+function results(){
+ return db.periods.filter(p=>p.stage===4).map(p=>{
+  const own=donations.reduce((a,d)=>a+(d.shares[p.companyId]?.period===p.id?d.shares[p.companyId].points:0),0)
+  return own?`<article class="panel pad stack"><small>Dönem ${p.number} · Doğrulandı</small><h2>${nameOf(p.ngoId)}</h2><b>Senin katkın · ${own} puan</b><p>Toplam · ${num(p.points)} puan</p></article>`:''
+ }).join('')
+}
+function report(){
+ const group=Array.from({length:40},(_,i)=>i+1).filter(i=>i%5&&i%8)
+ const pace=group.map(i=>300+3*i)
+ const median=(pace[13]+pace[14])/2
+ return `<section class="panel pad stack"><h2>Göl parkuru · Örnek araştırma</h2>
+ <p>40 kurgusal katılımcı · Yalnız izinli cihaz ölçümleri. Elle beyanlar hariç.</p>
+ <div class="stats">${kpi('people','sage','Örneklem',group.length)}${kpi('clock','gold','Medyan tempo',Math.floor(median/60)+' dk '+median%60+' sn/km')}${kpi('flag','violet','Tamamlama','%'+Math.floor(100*group.filter(i=>i%3).length/group.length))}</div>
+ <p>Bu özet sentetik parkur verisinden hesaplanır. Katılımcı kayıtları kullanılmaz.</p></section>`
+}
+function activity(id,mode){
+ const e=event(id)
+ if(!mobile||!joined(id,actor.id)||!e)return
+ if(mode==='done'){
+  if(!failure()&&record(id,actor.id,3000)){
+   const row=db.activities[0]
+   row.source='Huawei Watch 5 · Simülasyon'
+   finish('Aktivite bitti · +'+row.points+' puan','home')
+   popup('Aktivite özeti',`<div class="stack"><p>${row.source}</p><h3>${sports[e.sport]} · 3 km</h3><div class="info">${km(row.counted)} hedefe sayıldı · +${row.points} puan</div>${btn('close','Bugüne dön','primary')}</div>`)
+  }
+  return
+ }
+ const next=(m,t,cls)=>btn('session:'+id+':'+m,t,cls)
+ popup(mode==='paused'?'Duraklatıldı':mode==='run'?'Aktivite sürüyor':'Aktivite başlat',
+ `<div class="stack"><h3>${esc(e.title)}</h3><p>Huawei Watch 5 · Simülasyon</p><div class="info">${sports[e.sport]} · 3 km örnek ölçüm</div>
+ ${mode?next(mode==='paused'?'run':'paused',mode==='paused'?'Sürdür':'Duraklat','primary')+next('done','Bitir'):
+ next('run','Başlat','primary')+btn('record:'+id,'Etkinlik için elle beyan')}</div>`)
 }
