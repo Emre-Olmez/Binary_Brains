@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.sp
             Text("Simülasyon · Hazır ölçüm",color=Color.White)
         }
         TargetPanel(gate,fixedTarget(route) ?: destinations[target],w.paused)
-        Note(route?.title ?: "Günlük hedef")
+        Note(route?.title ?: "Bireysel aktivite")
         Action(if(w.paused) "Sürdür" else "Duraklat"){s.pause();update()}
         Action("Bitir",false){s.finish();end()}
         return
@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.sp
     var source by rememberSaveable { mutableIntStateOf(if(!s.tracking[s.user]) 2 else 0) }
     var manual by rememberSaveable { mutableStateOf("") }
     Title("Aktivite başlat",true)
-    Note(route?.title ?: "Günlük hedef · Cihaz simülasyonu")
+    Note(route?.title ?: "Bireysel aktivite · Cihaz simülasyonu")
     Panel {
         Title("Kaynak")
         if(s.tracking[s.user]) Pick(sources.take(if(route==null) 2 else 3),source) {
@@ -39,8 +39,9 @@ import androidx.compose.ui.unit.sp
         } else Note("Takip kapalı · Yalnız etkinlik için elle beyan")
         if(source!=2) {
             Title("Spor")
-            Pick(sports.take(if(route==null) 4 else 3),sport){sport=it}
-            if(route!=null && sport!=route.sport) Note("Bu aktivite geçmişte görünür. Etkinlik sırasında farklı spor puan kazandırmaz.")
+            Pick(sports,sport){sport=it}
+            if(sport==3) Note("Örnek adımlar telefon sayacına eklenmez. Etkinlikte mesafe veya puan kazandırmaz.")
+            else if(route!=null && sport!=route.sport) Note("Bu aktivite geçmişte görünür. Etkinlik sırasında farklı spor puan kazandırmaz.")
             if(source==1) Note("Huawei Watch 5 simülatörü · Gerçek saat bağlantısı yok.")
             Note("Örnek ölçüm · "+if(sport==3) "5.000 adım" else km(s.sample)+" km")
             HorizontalDivider()
@@ -50,7 +51,7 @@ import androidx.compose.ui.unit.sp
                 Note("Haritada görmek istediğin örnek hedefi seç.")
                 Pick(destinations.map{it.name},choice){choice=it}
             } else Note(fixed.name+" · Burdur Gölü")
-            Note("Yaklaşık konumun hedefe uzaklığı hesaplamak için kullanılır ve saklanmaz. OpenStreetMap yalnızca seçilen hedefi alır. Harita isteğe bağlıdır.")
+            MapPreview(fixed ?: destinations[choice])
             Action("Başlat") {
                 if(s.start(sport,source,if(sport==3) 5000 else s.sample)) start(choice)
             }

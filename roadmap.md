@@ -199,18 +199,18 @@ Her fazın ilk üç görevi paraleldir. **Hedef ve işlem** sütunundaki yollar 
 | Adım | Bitti | Hedef ve işlem | Bitiş ölçütü |
 | --- | --- | --- | --- |
 | P2-A.01 | [ ] | `apps/android/` içinde kişisel ve topluluk etkinliğini yerinde veya uzaktan oluştur. Katıl, ayrıl ve düzenleyiciyle iptal et. | Yerinde etkinlikte buluşma noktası istenir. İlk katılımdan sonra STK, hedef ve spor kilitlenir. |
-| P2-A.02 | [ ] | Bugün ekranında planlı, aktif, tamamlanmış ve yarım kalmış etkinlikleri göster. | Yarınki kayıt bugünü etkilemez. Aktifken günlük hedef ve seri donar. Birikimli etkinlikte tek oturum bitince kalan hedef görünür. |
+| P2-A.02 | [ ] | Bugün ekranında planlı, aktif, tamamlanmış ve yarım kalmış etkinlikleri göster. | Yarınki kayıt bugünü etkilemez. Aktifken de günlük 10.000 ve pazartesi–pazar 70.000 adım hedefleri ile seri çalışır. Birikimli etkinlikte tek oturum bitince kalan hedef görünür. |
 | P2-A.03 | [ ] | Her iki etkinlik türünde elle kayıt ve cihaz özeti ile çalış. Günlük ekranı cihaz bağlı ve bağlantısız aç. | Günlük hedefe elle giriş yoktur. Etkinlikte kaynak, bekleyen ve incelemedeki kayıtlar ayrılır. Cihaz yokken günlük kazanım gösterilmez. |
 | P2-A.04 | [ ] | Telefon üzerinden yürüyüş, koşu ve bisiklet oturumu başlat, duraklat, sürdür, bitir. | Kaynak ve özet görünür. Telefon ve saat aynı koşuyu bildirdiğinde geçmiş ve bakiye tek aktiviteyi yansıtır. |
 | P2-B.01 | [ ] | `backend/` ve `contracts/http/` içinde etkinlik türü, kişi hedefi, tek aktif etkinlik, ilk katılım ve zaman aralığını denetle. | İki kişi 5'er km koşunca her birinde 5 km görünür. Katılımdan önceki veya yanlış spordaki hareket etkinlik kazancı oluşturmaz. Aktif etkinlikte serbest puan çıkmaz. |
-| P2-B.02 | [ ] | Hareket zamanını yerel günle eşleştir. Geç teslim, gün sınırı, kısmi hedef, iptal, ayrılma ve hedef dolumunu sına. | Süreyi teslim anı belirlemez. Günlük hedef yeniden açılır. Seri korunur, donmuş günler ek puan veya seri üretmez. |
+| P2-B.02 | [ ] | Hareket zamanını yerel günle eşleştir. Geç teslim, gün sınırı, kısmi hedef, iptal, ayrılma ve hedef dolumunu sına. | Süreyi teslim anı belirlemez. Etkinlik adım hedeflerini veya seriyi durdurmaz. Aynı hareket iki kez puan üretmez. |
 | P2-B.03 | [ ] | Tam sayı metre, binde puan ve kuruşla hesapla. Yürüyüş, koşu, bisiklet, adım ve günlük üst sınırı ayrı test et. | Farklı günlerde 5 km için 50, 50, 25 puan çıkar. Cihazdan 5.000 adım 50 puandır. Aynı sürede mesafe ile tekrar ödül verilmez. Günlük elle giriş reddedilir. |
 | P2-B.04 | [ ] | Aynı mesajın tekrarını, elle kayıt ile saat eşleşmesini ve iki farklı koşuyu ayrı testlere bağla. | Aynı koşunun ikinci kazanımı yoktur. Belirsiz ikinci kazanım incelemede kalır. İki gerçek koşu korunur. |
 | P2-B.05 | [ ] | Kişi hedefini ve STK kısıtını bağışta da denetle. Kesirli kazanımları biriktir, yalnız tam puanı tahsis et. | 12 km günlük koşu 100, 100 km hedefli etkinlikte 120 puandır. Hedef aşılırsa yalnız kalan mesafe kazanım sağlar. Ayrılmış puan başka STK'ya geçmez. |
 | P2-C.01 | [ ] | `contracts/watch/` ve `tests/watch/` altında üç spor ve desteklenmeyen sensör örnekleri hazırla. | Kaynak ve spor doğru aktarılır. Eksik sensör için sahte fiziksel ölçüm oluşturulmaz. |
 | P2-C.02 | [ ] | Ekran kapanması, geç teslim, art arda iki koşu ve aynı oturumun yeniden iletimini çalıştır. | İki koşunun kimliği ayrıdır. Tekrar eski oturumun kimliğini korur. Hareket zamanı ve aktif süre sabit kalır. |
 | P2-X.01 | [ ] | `tests/e2e/P2/` içinde önce elle 3 km koşu, sonra aynı saat özeti ve iki bağımsız koşuyu her iki etkinlik türünde dene. | İlk koşu toplam 30 puanda kalır. Ayrı koşular kaybolmaz. Günlük hedefe elle ekleme hem arayüzde hem gerçek API'de engellenir. |
-| P2-X.02 | [ ] | 100 km hedefli A etkinliğinden 80 km'de ayrıl, farklı STK'lı B etkinliğine katıl. | 800 puan A'nın STK'sına bağlıdır. B bu tutarı alamaz. İki etkinlik arasında günlük hedef ve korunmuş seri geri gelir. |
+| P2-X.02 | [ ] | 100 km hedefli A etkinliğinden 80 km'de ayrıl, farklı STK'lı B etkinliğine katıl. | 800 puan A'nın STK'sına bağlıdır. B bu tutarı alamaz. Etkinlik değişimi günlük ve haftalık adım toplamlarını veya seriyi etkilemez. |
 
 **Kapanış** — P1 provası ve P2 örneklerinde kullanıcı, kaynak, zaman ve STK ayrımı korunursa P3 açılır. AC-11'in araştırma izni boyutu P3'te ayrıca sınanır. Kural hatasında son doğrulanmış hesaplama sürümüne dön, etkilenen kayıtları mutabakata al, geçmiş kazanımları geriye dönük yeniden yazma.
 
@@ -311,7 +311,7 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 <!-- sync:A -->
 - [P0-A](docs/changes/P0-A/001.md) · **sürüyor** — P0-A.01 ve P0-A.02 tamamlandı. P0-A.03 için derleme, Lint ve birim testleri geçti. Emülatör provası yavaş internet nedeniyle ertelendi, sonraki adım roadmap'teki bekleyen indirme notunda.
 - [P1-A](docs/changes/P1-A/002.md) · **sürüyor** — P1-A.01–02 arayüz provası çevrimdışı APK ile yapılabilir. P0-X, gerçek API eşitlemesi, ödeme teyidi ve P1-A.03 açık.
-- [P2-A](docs/changes/P2-A/003.md) · **sürüyor** — P2-A.04 arayüz metinleri güncellendi. Gerçek cihaz entegrasyonu ve faz kabulü açık.
+- [P2-A](docs/changes/P2-A/005.md) · **sürüyor** — P2-A.02 Bugün kartları ve yerel gün, hafta, seri hesapları hazır. P2-A.04 etkinlik haritası cihazda görüldü. Gerçek yürüyüş ve kalan etkinlik durumlarının cihaz provası açık.
 <!-- /sync:A -->
 
 ### B · Backend

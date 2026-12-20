@@ -40,6 +40,7 @@ class Demo : Serializable, Cloneable {
     var failNext = false
     val tracking = booleanArrayOf(true,true)
     val research = booleanArrayOf(false,false)
+    // Kept for compatibility with previously serialized demo profiles.
     val streak = intArrayOf(4,2)
     val frozen = mutableSetOf<Pair<Int,Int>>()
     val routes = mutableListOf(
@@ -82,7 +83,6 @@ class Demo : Serializable, Cloneable {
         val e=routes.getOrNull(i) ?: return false
         if (!visible(i)||member(i)||e.canceled||day>e.end||conflicts(e)||session()!=null) return false
         joined.add(user to i)
-        if (day>=e.start) frozen.add(user to day)
         return true
     }
     fun create(e: Route): Boolean {
@@ -104,7 +104,6 @@ class Demo : Serializable, Cloneable {
         val i=active()
         if (session()!=null || sport !in 0..3 || source !in 0..2 || distance !in 1..200000) return false
         if (source==2 && (i==null || routes[i].sport!=sport) || source!=2 && !tracking[user]) return false
-        if (sport==3 && i!=null) return false
         workouts.add(Workout(user,++sequence,day,i,sport,source,distance))
         return true
     }
@@ -139,16 +138,7 @@ class Demo : Serializable, Cloneable {
     }
     fun nextDay() {
         if (workouts.isNotEmpty()) return
-        for (who in 0..1) {
-            val score=history.filter{it.w.user==who && it.w.day==day && it.w.route==null}.sumOf { it.units }
-            if((who to day) !in frozen) streak[who]=if(score>=50000) streak[who]+1 else 0
-        }
         day++
-        joined.forEach { (who,i) ->
-            val e=routes[i]
-            if(day in e.start..e.end && !e.canceled && (who to i) !in stopped &&
-                history.filter{it.w.user==who && it.w.route==i}.sumOf{it.counted}<e.goal) frozen.add(who to day)
-        }
     }
     fun contributions() = gifts.filter { it.user==user }
     fun free() = (if(user==0) 20000L else 0L) + mine().filter { !it.pending && it.w.route==null }
