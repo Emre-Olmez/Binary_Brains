@@ -2,8 +2,10 @@
 
 from contextlib import redirect_stdout
 from io import StringIO
+import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
@@ -19,7 +21,7 @@ class DocumentTests(unittest.TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
-        for name in (*docs.DOCS, "AGENTS.md", ".gitattributes"):
+        for name in (*docs.DOCS, "AGENTS.md", "README.md", "compose.yaml", ".gitattributes"):
             shutil.copyfile(docs.ROOT / name, self.root / name)
         shutil.copytree(docs.ROOT / "docs/adr", self.root / "docs/adr")
         override = patch.object(docs, "ROOT", self.root)
@@ -49,13 +51,82 @@ class DocumentTests(unittest.TestCase):
         self.git("add", ".")
         self.git("commit", "-m", subject)
 
-    def record(self, task, note="example"):
+    def record(self, task, note="example", state="sürüyor"):
         path = self.root / self.run_tool("new", task=task)
         template = docs.read(path)
-        content = template.replace("TODO", "sürüyor", 1).replace("TODO", note)
+        content = template.replace("TODO", state, 1).replace("TODO", note)
         path.write_text(content, encoding="utf-8")
         self.run_tool("sync")
         return path
+
+    def gate(self, phase, expected_code):
+        with redirect_stdout(StringIO()) as output:
+            code = docs.run(SimpleNamespace(command="gate", phase=phase))
+        self.assertEqual(expected_code, code)
+        return json.loads(output.getvalue())
+
+    def test_status_tracks_latest_records_and_all_steps(self):
+        self.record("P0-X")
+        self.record("P0-X", state="engelli")
+        phases = json.loads(self.run_tool("status"))["phases"]
+        self.assertIsNone(phases["P0"]["previous_phase"])
+        self.assertEqual("P0", phases["P1"]["previous_phase"])
+        tasks = phases["P0"]["tasks"]
+        self.assertEqual("planlandı", tasks["P0-A"]["state"])
+        self.assertIsNone(tasks["P0-A"]["record"])
+        self.assertEqual("engelli", tasks["P0-X"]["state"])
+        self.assertEqual("docs/changes/P0-X/002.md", tasks["P0-X"]["record"])
+        self.assertIn("P0-X.01", tasks["P0-X"]["steps"])
+        self.assertIn("P0-X.05", tasks["P0-X"]["steps"])
+        self.assertEqual(phases["P0"], self.gate("P0", 1))
+
+    def test_gate_requires_all_lanes_and_previous_phases(self):
+        for lane in "ABC":
+            self.record("P0-" + lane, state="tamamlandı")
+        pending = self.gate("P0", 1)
+        self.assertEqual(["P0-X"], pending["open_tasks"])
+        self.assertEqual([], pending["x_blockers"])
+        self.record("P0-X", state="tamamlandı")
+        for lane in "ABCX":
+            self.record("P1-" + lane, state="tamamlandı")
+        self.assertTrue(self.gate("P1", 0)["complete"])
+        self.record("P0-C", state="engelli")
+        self.run_tool("check")
+        self.assertEqual(["P0-C"], self.gate("P0", 1)["x_blockers"])
+        blocked = self.gate("P1", 1)
+        self.assertEqual([], blocked["open_tasks"])
+        self.assertEqual(["P0-C"], blocked["x_blockers"])
+        self.assertFalse(blocked["complete"])
+
+    def test_gate_rejects_unknown_phase(self):
+        with self.assertRaisesRegex(docs.DocError, "Bilinmeyen faz"):
+            self.run_tool("gate", phase="P99")
+
+    def test_malformed_steps_are_rejected(self):
+        path = self.root / "roadmap.md"
+        text = docs.read(path)
+        for bad in ("P0-A.01", "P0-A.04", "P0-B.01", "P9-A.02", "P0-A.2"):
+            with self.subTest(bad=bad):
+                path.write_text(text.replace("| P0-A.02 |", f"| {bad} |"), encoding="utf-8")
+                with self.assertRaisesRegex(docs.DocError, "adım"):
+                    self.run_tool("check")
+
+    def test_acceptance_matrix_matches_prd_and_references_real_steps(self):
+        prd = docs.read(self.root / "prd.md")
+        roadmap = docs.read(self.root / "roadmap.md")
+        steps = docs.task_steps(roadmap, docs.tasks(roadmap))
+        known = {step for values in steps.values() for step in values}
+        expected = re.findall(r"^\| (AC-\d+) \|", prd, re.MULTILINE)
+        requirements = set(re.findall(r"^\| (FR-\d+) \|", prd, re.MULTILINE))
+        referenced = set()
+        rows = re.findall(r"^\| (AC-\d+) \| ([^|]+) \| ([^|]+) \|", roadmap, re.MULTILINE)
+        self.assertTrue(expected)
+        self.assertEqual(expected, [row[0] for row in rows])
+        for case, sources, checks in rows:
+            referenced.update(sources.split(", "))
+            for step in checks.split(", "):
+                self.assertIn(step, known, case)
+        self.assertEqual(requirements, referenced)
 
     def test_three_branches_merge_with_all_summaries(self):
         # Simulate a Windows checkout before the first LF-only write on each branch.
