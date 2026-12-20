@@ -1,0 +1,120 @@
+name: binary-brains
+
+x-logging: &logging
+  driver: local
+  options: { max-size: "5m", max-file: "3" }
+
+x-health: &health
+  interval: 10s
+  start_period: 15s
+  timeout: 5s
+  retries: 6
+
+x-tools: &tools
+  profiles: [tools]
+  build: ./docker/tools
+  logging: *logging
+
+services:
+  db:
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    entrypoint: ["/bin/sh", "/opt/pg-start.sh"]
+    environment:
+      POSTGRES_DB: binary_brains
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /var/lib/postgresql/admin-password
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    volumes:
+      - db-data:/var/lib/postgresql
+      - app-secret:/run/app-secret
+      - ./docker/pg-start.sh:/opt/pg-start.sh:ro
+      - ./docker/pg-app.sh:/docker-entrypoint-initdb.d/10-app.sh:ro
+    networks: [data]
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "PGPASSWORD=$$(cat /run/app-secret/password) psql -X -h 127.0.0.1 -U bb_app -d binary_brains -Atqc 'SELECT 1' | grep -qx 1"]
+    logging: *logging
+
+  logs:
+    image: victoriametrics/victoria-logs:v1.56.0@sha256:66f069eca6c23ac2480e4344df62e70875834d90659d54897ab8ab46380ab673
+    command:
+      - -storageDataPath=/storage
+      - -retentionPeriod=7d
+      - -retention.maxDiskSpaceUsageBytes=1GiB
+      - -loggerLevel=WARN
+    volumes: [logs-data:/storage]
+    networks: [storage]
+    read_only: true
+    cap_drop: [ALL]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "/victoria-logs-prod", "-healthcheck"]
+    logging: *logging
+
+  log-gateway:
+    image: python:3.12.16-alpine3.25@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+    command: ["python", "-B", "/app/gateway.py"]
+    # A stopped service can disappear from Docker DNS. Socket timeouts alone
+    # do not bound the DNS lookup in the HTTP client.
+    dns_opt: ["timeout:1", "attempts:1"]
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    volumes: [./tools/log-gateway/gateway.py:/app/gateway.py:ro]
+    networks: [events, storage]
+    depends_on:
+      logs: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-B", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/health', timeout=3).close()"]
+    logging: *logging
+
+  log-ui:
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    user: "101:101"
+    read_only: true
+    cap_drop: [ALL]
+    tmpfs: [/tmp]
+    volumes: [./docker/log-ui.conf:/etc/nginx/nginx.conf:ro]
+    ports: ["127.0.0.1:${BB_LOG_PORT:-9428}:8080"]
+    networks: [ui, storage]
+    depends_on:
+      logs: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/health"]
+    logging: *logging
+
+  smoke:
+    <<: *tools
+    entrypoint: ["python", "/test/smoke.py"]
+    read_only: true
+    user: "65534:65534"
+    cap_drop: [ALL]
+    networks: [data, events, ui]
+    volumes:
+      - ./tools/smoke:/test:ro
+      - app-secret:/run/app-secret:ro
+    depends_on:
+      db: { condition: service_healthy }
+      log-gateway: { condition: service_healthy }
+      log-ui: { condition: service_healthy }
+
+  docs:
+    <<: *tools
+    entrypoint: ["/bin/sh", "/usr/local/bin/docs.sh"]
+    network_mode: none
+    user: "${BB_UID:-0}:${BB_GID:-0}"
+    volumes: [.:/workspace]
+
+networks:
+  data: { internal: true }
+  events: { internal: true }
+  storage: { internal: true }
+  ui: {}
+
+volumes:
+  db-data:
+  app-secret:
+  logs-data:
