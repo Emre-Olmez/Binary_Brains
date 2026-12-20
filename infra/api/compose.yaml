@@ -40,7 +40,9 @@ services:
     profiles: [tools]
     command: ["dotnet", "test", "-c", "Release", "--no-build"]
     networks: [data, events]
-    volumes: [app-secret:/run/app-secret:ro]
+    volumes:
+      - app-secret:/run/app-secret:ro
+      - ./contracts/http:/contracts:ro
     depends_on:
       api: { condition: service_healthy }
 

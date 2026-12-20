@@ -142,7 +142,7 @@ Her fazın ilk üç görevi paraleldir. **Hedef ve işlem** sütunundaki yollar 
 | P0-A.03 | [ ] | `./gradlew :app:checkDebugAarMetadata :app:assembleDebug :app:lintDebug :app:testDebugUnitTest`. En düşük ve hedef API'de sunucu bağlantısını kesip tekrarla. | Derleme, Lint ve birim testleri geçer. Bekleyen kayıt uygulama kapanıp açılınca korunur. Derleme ile cihaz sonuçları ayrı raporlanır. |
 | P0-B.01 | [x] | `backend/` çözümü, `tests/api/` projeleri ve `infra/api/` başlangıç ayarları. `dotnet --version`, `dotnet --list-runtimes`, `dotnet tool restore`, `dotnet ef --version` | Sürümler matrise uyar. Uygulama Docker ağı üzerinden `db` servisine ulaşır. Erişim bilgisi depoya ve loga yazılmaz. |
 | P0-B.02 | [x] | İlk kilitler üretildikten sonra `dotnet restore --locked-mode`, `dotnet package list --include-transitive --no-restore` ve `dotnet build --no-restore`. `SHOW server_version` ile test sunucusunu doğrula. | İlk göç boş veritabanına ayrı yetkiyle uygulanır. `bb_app` rolüne şema oluşturma izni verilmez. İkinci çalıştırma aynı örnekleri çoğaltmaz. Şema hatası varsa API hazır görünmez. |
-| P0-B.03 | [ ] | `contracts/http/` örnekleri, katılımcı, düzenleyici, tek şirket ve iki STK. `dotnet test --no-build` | Başarı ve hata gövdeleri şemaya uyar. Eksik oturum ile başka kurumun kaydına erişim ayrılır. Yetkisiz istek veri değiştirmez. |
+| P0-B.03 | [x] | `contracts/http/` örnekleri, katılımcı, düzenleyici, tek şirket ve iki STK. `dotnet test --no-build` | Başarı ve hata gövdeleri şemaya uyar. Eksik oturum ile başka kurumun kaydına erişim ayrılır. Yetkisiz istek veri değiştirmez. |
 | P0-B.04 | [ ] | `backend/` içinde izinli olayları ağ geçidine ilet. `tests/api/` içinde log servisi kapalıyken yetki hatası ve başarılı isteği tekrarla. | İzinli bir olay aramayla bulunur. Log kesintisi API sonucunu değiştirmez. Ham istek, yanıt, kimlik ve sağlık alanları taşınmaz. |
 | P0-C.01 | [ ] | `apps/watch/` içinde model, OS, SDK, imza uygunluğu, izinler, sensör ve çift yönlü mesaj tablosu | Her satırda üretici kaynağı veya gözlem ve `doğrulandı`, `desteklenmiyor` ya da `bilinmiyor` sonucu var. Koşullu profil kararı gösterilir. |
 | P0-C.02 | [ ] | `contracts/watch/` altında kayıt ve ACK örnekleri. `tools/watch-sim/` içinde `python --version`, `python -m pip show jsonschema`, `Draft202012Validator.check_schema` ve `validate` | Şemalar ve örnekler geçer. Eksik revizyon, yanlış birim ve ters zaman aralığı reddedilir. |
@@ -308,7 +308,7 @@ Henüz kayıt yok.
 ### B · Backend
 
 <!-- sync:B -->
-- [P0-B](docs/changes/P0-B/001.md) · **sürüyor** — P0-B.01–02 tamamlandı. Sırada HTTP erişim ve log kesintisi testleri var.
+- [P0-B](docs/changes/P0-B/001.md) · **sürüyor** — P0-B.01–03 tamamlandı. Sırada güvenli log iletimi ve log kesintisi testi var.
 <!-- /sync:B -->
 
 ### C · Saat

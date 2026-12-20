@@ -158,7 +158,7 @@ Henüz kayıt yok.
 ### B · Backend
 
 <!-- sync:B -->
-- [P0-B](docs/changes/P0-B/001.md) · **sürüyor** — Docker'da api-migrate göçü ayrı yetkiyle uygular. API, bb_app ile yalnız katalog okur. Eksik şema hazırlık denetimini geçmez.
+- [P0-B](docs/changes/P0-B/001.md) · **sürüyor** — API yetkiyi yalnız sunucu kataloğundan okur. Göçte ayrı rol kullanılır. HTTP v1 sözleşmesi ve rol örnekleri contracts/http içinde.
 <!-- /sync:B -->
 
 ### C · Saat

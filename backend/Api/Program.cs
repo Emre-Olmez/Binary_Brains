@@ -14,4 +14,9 @@ var app = builder.Build();
 app.MapGet("/health/live", () => Results.Ok());
 app.MapGet("/health/ready", async (Catalog catalog, CancellationToken cancellation) =>
     await catalog.IsReady(cancellation) ? Results.Ok() : Results.StatusCode(503));
+
+// Synthetic selectors must not provide access outside the isolated demo.
+if (app.Environment.IsEnvironment("Demo"))
+    app.MapGet("/v1/organizations/{id}", OrganizationAccess.Get);
+
 await app.RunAsync();
