@@ -168,7 +168,7 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 <!-- sync:A -->
 - [P0-A](docs/changes/P0-A/001.md) · **sürüyor** — FR-01, FR-10, AC-07 ve AC-15 için Android kabuğu ve kalıcı kuyruk. Aynı özet tek kayıt kalır, kayıt kesinleşmeden ACK dönmez. P0 puan üretmez.
 - [P1-A](docs/changes/P1-A/002.md) · **sürüyor** — FR-01, FR-06, FR-10 ve AC-10 için katılımcı ana ekranı, keşif, etkinlik ayrıntısı, mesafe, bağış onayı ve geçmiş yerel örneklerle yenilendi.
-- [P2-A](docs/changes/P2-A/002.md) · **sürüyor** — FR-01 ve AC-03 kapsamında MoveFor aktivite başlarken isteğe bağlı yaklaşık konum izni ister. İzin varsa kilometrenin altında işaretli örnek hedef gösterilir. İzin reddi puanı etkilemez.
+- [P2-A](docs/changes/P2-A/003.md) · **sürüyor** — FR-01 ve FR-10 kapsamında hesap düğmesi, ayarlar ve aktivite başlığındaki tanıtım etiketi kaldırıldı. Ölçümün kaynağı görünür kalır.
 <!-- /sync:A -->
 
 ### B · Backend

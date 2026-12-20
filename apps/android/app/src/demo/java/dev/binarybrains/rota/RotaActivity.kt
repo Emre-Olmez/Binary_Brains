@@ -185,7 +185,7 @@ internal val gap = Arrangement.spacedBy(12.dp)
     fun back() {
         when(screen) {
             "run" -> dialog="discard"
-            "settings","org" -> go("demo")
+            "settings","org" -> go("profile")
             else -> go()
         }
     }
@@ -205,8 +205,8 @@ internal val gap = Arrangement.spacedBy(12.dp)
             if(screen!="") Spacer(Modifier.weight(1f))
             if(screen=="") {
                 if(notices>0) TextButton({go("inbox")}) { Text("$notices yeni") }
-                TextButton({go("demo")}) { Text(roles[s.user]+" · Demo ▾") }
-            } else Text(if(s.online) "MoveFor  /  Demo" else "Çevrimdışı",color=Green,fontWeight=Bold)
+                TextButton({go("profile")}) { Text(roles[s.user]+" ▾") }
+            } else Text(if(s.online) "MoveFor" else "Çevrimdışı",color=Green,fontWeight=Bold)
         }
     },bottomBar={
         if(screen=="") NavigationBar(containerColor=Color.White) {
@@ -230,8 +230,8 @@ internal val gap = Arrangement.spacedBy(12.dp)
                     }
                 }
                 when(screen) {
-                    "demo" -> {
-                        Title("Demo ayarları",true)
+                    "profile" -> {
+                        Title("Hesap ve ayarlar",true)
                         Note(whenDay(s.day)+" · Yalnızca örnek kayıtlar. Gerçek sensör verisi kullanılmaz.")
                         Panel {
                             Pick(roles.take(2),s.user) { s.user=it; go(if(s.session()!=null) "run" else "",0); refresh() }
