@@ -115,7 +115,7 @@ function player(){
  (entries.filter(d=>!Number(filter)||(filter==='1'?d.metres:!d.metres)).map(r=>`<div class="panel pad stack"><div class="between"><b>${esc(event(r.eventId).title)}</b>${date(r.at,true)}</div>
  ${r.metres?`<p>${r.source||'Elle beyan'} · ${km(r.metres)} · ${km(r.counted)} sayıldı</p><b>+${r.points} puan</b>`:`<p>${nameOf(event(r.eventId).ngoId)} · ${r.points} puan</p><b>${Object.values(r.shares).map(v=>phaseNames[db.periods[v.period].stage]).join(' · ')||'Bekliyor'}</b>`}</div>`).join('')||blank('İlk kaydın burada görünecek.',btn('go:events','Etkinlikleri keşfet')))
  }
- return `<main class="player"><div class="between">${logo}<div class="row">${btn('demo','Demo','demobtn')}${btn('account',actor.name.split(' ')[0]+icon('down'),'bare')}</div></div>${body}<nav>${nav()}</nav></main>`
+ return `<main class="player"><div class="between">${logo}<div class="row">${btn('account',actor.name.split(' ')[0]+icon('down'),'bare')}</div></div>${body}<nav>${nav()}</nav></main>`
 }
 function render(){
  scope()
@@ -131,7 +131,7 @@ function render(){
  else body=`<section class="panel list"><div class="between"><h2>Gelen bağışlar</h2><select id="filter" aria-label="Etkinlik seç"><option value="">Tüm etkinlikler</option>${options(mine,filter)}</select></div>${gifts(donations.filter(d=>!filter||d.eventId===filter))}</section>`
  }
  app.innerHTML=mobile?player():shell(body)
- const labels={demo:'Demo ayarları',menu:'Menüyü aç veya kapat',account:'Hesap değiştir',feed:'Bildirimler',prev:'Önceki etkinlik',next:'Sonraki etkinlik'}
+ const labels={menu:'Menüyü aç veya kapat',account:'Hesap değiştir',feed:'Bildirimler',prev:'Önceki etkinlik',next:'Sonraki etkinlik'}
  app.querySelectorAll('button[data-do]').forEach(b=>{
  if(b.dataset.do==='account'||!b.textContent.trim())b.setAttribute('aria-label',labels[b.dataset.do]||'Etkinliği incele')
  })
@@ -180,7 +180,7 @@ function estimate(){
  return warn?0:give?n:m
 }
 function confirmAction(t,copy,action,label,back='close'){
- popup(t,`<div class="stack">${copy}<small>${mobile?'Demo · Örnek puanlar':'Demo · Gerçek ödeme yapılmaz.'}</small>${btn(action,label,'primary')}${btn(back,back==='close'?'Vazgeç':'Düzenle')}</div>`)
+ popup(t,`<div class="stack">${copy}<small>${mobile?'Örnek puanlar':'Gerçek ödeme yapılmaz.'}</small>${btn(action,label,'primary')}${btn(back,back==='close'?'Vazgeç':'Düzenle')}</div>`)
 }
 function failure(){
  if(!failNext)return false
@@ -242,20 +242,20 @@ document.addEventListener('click',ev=>{
  if(a==='menu'){$('#rail').classList.toggle('open');return}
  if(a==='stage'||a==='commitStage'){transition(id,Number(x),a==='commitStage');return}
  if(a==='session'){activity(id,x);return}
- if(a==='demo'){
- popup('Demo ayarları',`<div class="stack"><p>Yalnız bu tarayıcıdaki örnek veriler kullanılır.</p>${btn('account','Hesap değiştir','primary','people')}
+ if(a==='settings'){
+ popup('Ayarlar',`<div class="stack"><p>Yalnız bu tarayıcıdaki örnek veriler kullanılır.</p>${btn('account','Hesap değiştir','primary','people')}
  <h3>Senaryolar</h3><div class="choices">${Object.entries(demoScenes).map(([key,t])=>btn('scene:'+key,t,key===db.scene?'active':'',key===db.scene?'check':'')).join('')}</div>
- ${btn('fail',failNext?'Deneme hatasını kapat':'Sonraki işlemde hata göster') }${btn('scene:start','Demoyu sıfırla','danger','refresh')}</div>`)
+ ${btn('fail',failNext?'Deneme hatasını kapat':'Sonraki işlemde hata göster') }${btn('scene:start','Verileri sıfırla','danger','refresh')}</div>`)
  }else if(a==='scene'){
  confirmAction('Senaryoyu yükle',`<p>Yerel değişiklikler silinecek. “${demoScenes[id]}” örneği açılsın mı?</p>`,'reset:'+id,'Örneği yükle')
  }else if(a==='reset'){reset(id);failNext=false;finish('Senaryo yüklendi.','home')}
  else if(a==='fail'){failNext=!failNext;modal.close();notify(failNext?'Bir sonraki işlemde hata gösterilecek.':'Hata provası kapatıldı.')}
  else if(a==='account'){
- popup('Demo hesabı seç',`<div class="choices">${users.map(u=>btn('as:'+u.id,`<span class="avatar">${initials(u.name)}</span>${u.name}<small>${({user:'Katılımcı',ngo:'STK',company:'Firma'})[u.role]}</small>`,u===actor?'active':'')).join('')}</div>`)
+ popup('Hesap seç',`<div class="choices">${users.map(u=>btn('as:'+u.id,`<span class="avatar">${initials(u.name)}</span>${u.name}<small>${({user:'Katılımcı',ngo:'STK',company:'Firma'})[u.role]}</small>`,u===actor?'active':'')).join('')}${btn('settings','Ayarlar','','settings')}</div>`)
  }else if(a==='as'){
  actor=byId(id);modal.close();history.replaceState(null,'','?as='+id);go('home')
  }else if(a==='help'){
- popup('MoveFor rehberi',`<div class="stack"><p>Etkinliğe katılmak ücretsizdir. Katılımcılar mesafe kaydettikçe puan kazanır. Her puan, sponsor bütçesinden 10 kuruşa karşılık gelir.</p><p>Demo ayarlarında rolü değiştirerek aynı etkinliği katılımcı, STK ve firma gözünden inceleyebilirsin.</p>${btn('demo','Demo ayarları','primary')}</div>`)
+ popup('MoveFor rehberi',`<div class="stack"><p>Etkinliğe katılmak ücretsizdir. Katılımcılar mesafe kaydettikçe puan kazanır. Her puan, sponsor bütçesinden 10 kuruşa karşılık gelir.</p><p>Ayarlarda rolü değiştirerek aynı etkinliği katılımcı, STK ve firma gözünden inceleyebilirsin.</p>${btn('settings','Ayarlar','primary')}</div>`)
  }else if(a==='feed'){
  popup('Bildirimler',`<div class="stack">${offers.filter(r=>r.status==='pending').map(r=>btn('offer:'+r.id,esc(event(r.eventId).title)+' · Bekleyen teklif','','send')).join('')||blank('Bekleyen teklif yok.')}</div>`)
  }else if(a==='go'){

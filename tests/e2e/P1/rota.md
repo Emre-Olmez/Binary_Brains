@@ -1,6 +1,6 @@
 # MoveFor · tarayıcı provası
 
-Her denemeyi yeni örnekle başlat. Demo menüsünden hesabı ve senaryoyu seç. Örnek yüklemek tarayıcıdaki MoveFor denemesini sıfırlar. Yalnızca kurgu veri gir. Telefon ayrı çalışır.
+Her denemeyi yeni örnekle başlat. Profil menüsünden hesap seç. Senaryolar için Ayarlar bölümünü aç. Üst çubukta, onaylarda, ayarlarda ve dönem referanslarında eski tanıtım etiketinin görünmediğini doğrula. Örnek yüklemek tarayıcıdaki MoveFor denemesini sıfırlar. Yalnızca kurgu veri gir. Telefon ayrı çalışır.
 
 Depo kökünde PowerShell ile statik önizlemeyi başlat.
 

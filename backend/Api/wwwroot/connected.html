@@ -31,7 +31,6 @@
   .logo { display: flex; align-items: center; gap: 10px; }
   .logo b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
   .logo small { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
-  .demo-tag { font-size: 10px; font-weight: 800; letter-spacing: .08em; padding: 3px 8px; border-radius: 999px; background: var(--track); color: var(--muted); }
   .seg { display: flex; flex-wrap: wrap; gap: 3px; padding: 3px; border-radius: 999px; background: #EEF3ED; }
   .seg button { height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 800; white-space: nowrap; }
   .seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
@@ -215,7 +214,7 @@ async function load() {
 
 function roleSwitch() {
   const tag = { user: "", ngo: "STK · ", company: "Firma · " };
-  return `<div class="seg" role="group" aria-label="Demo hesap">${actors.map(a =>
+  return `<div class="seg" role="group" aria-label="Hesap seç">${actors.map(a =>
     `<button data-actor="${a.id}" aria-pressed="${a.id === actorId}">${esc(tag[a.role] + a.name.split(" ")[0])}</button>`).join("")}</div>`;
 }
 
@@ -263,11 +262,11 @@ function userApp(v) {
 
   return `<div class="app">
     <div class="app-top">
-      <div class="row-between" style="align-items:center"><div class="logo">${ICON.logo}<div><b>MoveFor</b><small>Hareket et, iyiliğe dönüştür</small></div></div><span class="demo-tag">DEMO</span></div>
+      <div class="row-between" style="align-items:center"><div class="logo">${ICON.logo}<div><b>MoveFor</b><small>Hareket et, iyiliğe dönüştür</small></div></div></div>
       <div style="overflow-x:auto">${roleSwitch()}</div>
     </div>
     <main class="app-body rise">${body}
-      <footer>Kurgusal demo verisi. Ödemeler simülasyondur. <button data-reset>Demoyu sıfırla</button></footer>
+      <footer>Gerçek ödeme yapılmaz. <button data-reset>Verileri sıfırla</button></footer>
     </main>
     <nav class="tabbar" aria-label="Ana menü">${tabs.map(([id, label, icon]) =>
       `<button data-tab="${id}" aria-current="${tab === id ? "page" : "false"}">${icon}<span>${label}</span></button>`).join("")}</nav>
@@ -315,7 +314,7 @@ function panelApp(v) {
   const content = isNgo ? ngoSection(v) : companySection(v);
   return `<div class="panel">
     <aside class="side">
-      <div class="logo">${ICON.logo}<div><b>MoveFor</b><small>Kurum paneli</small></div><span class="demo-tag" style="margin-left:auto">DEMO</span></div>
+      <div class="logo">${ICON.logo}<div><b>MoveFor</b><small>Kurum paneli</small></div></div>
       <div class="org"><div class="av" style="${av}">${esc(initials(a.name))}</div><div><div style="font-size:14px;font-weight:800">${esc(a.name)}</div><div class="small">${esc(a.subtitle)}</div></div></div>
       <nav aria-label="Panel menüsü">${menu.map(([id, label, badge]) =>
         `<button data-section="${id}" aria-current="${section === id ? "page" : "false"}"><span>${label}</span>${badge ? `<span class="badge">${badge}</span>` : ""}</button>`).join("")}</nav>
@@ -324,10 +323,10 @@ function panelApp(v) {
     <main class="main">
       <div class="topbar">
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><span style="font-size:14px;font-weight:800">Aralık 2026</span><span class="small">${isNgo ? "STK hesabı" : "Firma hesabı"}</span></div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="small">Demo hesap</span>${roleSwitch()}</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="small">Hesap seç</span>${roleSwitch()}</div>
       </div>
       <div class="rise" style="display:flex;flex-direction:column;gap:18px">${content}</div>
-      <footer>Kurgusal demo verisi. Ödemeler simülasyondur. <button data-reset>Demoyu sıfırla</button></footer>
+      <footer>Gerçek ödeme yapılmaz. <button data-reset>Verileri sıfırla</button></footer>
     </main>
   </div>`;
 }
@@ -444,8 +443,8 @@ document.addEventListener("click", e => {
   if (d.tab) { tab = d.tab; localStorage.setItem("rota-tab", tab); render(); window.scrollTo(0, 0); return; }
   if (d.section) { section = d.section; render(); window.scrollTo(0, 0); return; }
   if (d.reset !== undefined) {
-    if (!confirm("Demo verisi başlangıç durumuna dönsün mü?")) return;
-    fetch("/api/demo/reset", { method: "POST" }).then(() => { tab = "bugun"; section = "genel"; return load(); }).then(() => toast("Demo verisi sıfırlandı."));
+    if (!confirm("Veriler başlangıç durumuna dönsün mü?")) return;
+    fetch("/api/demo/reset", { method: "POST" }).then(() => { tab = "bugun"; section = "genel"; return load(); }).then(() => toast("Veriler sıfırlandı."));
     return;
   }
   if (d.join) act(b, () => api(`/events/${d.join}/join`, {}), "Etkinliğe katıldın. Hareket ettikçe puan kazanacaksın.");

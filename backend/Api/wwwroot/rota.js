@@ -69,11 +69,11 @@ function shell(body){
  <div class="brand">${wordmark('mark-inverse.svg')}${btn('menu',icon('close'),'bare hideWide')}</div>
  <div class="org">${stampIcon(ngo?'leaf':'site')}<div><strong>${esc(actor.name)}</strong><small>${ngo?'STK paneli':'Firma paneli'}</small></div></div>
  <div class="eyebrow">Yönetim</div><nav>${nav()}</nav>
- <div class="railFoot">${btn('help','Yardım','', 'help') }${btn('demo','Demo ayarları','', 'settings')}</div>
+ <div class="railFoot">${btn('help','Yardım','', 'help') }${btn('settings','Ayarlar','', 'settings')}</div>
  <div class="contours"></div></aside>
  <div class="desk">
  <header class="top"><div class="row">${btn('menu',icon('menu'),'bare hideWide')}${logo}<span class="crumb">${ngo?'STK':'Firma'} paneli</span>${icon('right')}<b>${detail?'Etkinlik detayı':title}</b></div>
- <div class="row">${btn('demo','Demo','demobtn')}${btn('feed',icon('bell')+(offers.some(r=>r.status==='pending')?'<i></i>':''),'bare bell')}
+ <div class="row">${btn('feed',icon('bell')+(offers.some(r=>r.status==='pending')?'<i></i>':''),'bare bell')}
  ${btn('account',`<span class="avatar">${initials(actor.name)}</span>${icon('down')}`,'bare switch')}</div></header>
  <main><div class="heading"><div>${detail||page==='create'?btn('go:events','Etkinlikler','link','back'):''}<h1>${title}</h1>${page==='home'&&!detail?'<p>15 Haziran 2026, Pazartesi</p>':''}</div>
  ${page==='home'||(ngo&&page==='events'&&!detail)?actions:ngo&&page==='offers'?btn('request','Teklif oluştur','primary','plus'):''}</div>${body}</main></div>`
@@ -179,7 +179,7 @@ function periodsPage(){
  <div class="between"><small>Dönem ${p.number} · ${date(p.at)}</small>${badge(phaseNames[p.stage],p.stage===2?'pending':'live')}</div>
  <h2>${nameOf(ngo?p.companyId:p.ngoId)}</h2>
  <div class="info"><h2>${tl(p.points*10)}</h2>${num(p.points)} puan</div>
- ${p.ref?'<p>Referans · '+p.ref+'</p>':''}
+ ${p.ref?'<p>Referans · '+esc(p.ref.replace(/^DEMO-/i,'MF-'))+'</p>':''}
  ${p.stage===2?'<b>İnceleme sürüyor · '+tl(p.points*9)+' alındı. Tam tutar doğrulanana kadar yayın yapılamaz.</b>':''}
  ${firm&&p.stage===0?btn('stage:'+p.id+':1','Ödeme bildir','primary'):
  ngo&&[1,2].includes(p.stage)?btn('stage:'+p.id+':3','Tam tutarı doğrula','primary')+(p.stage===1?btn('stage:'+p.id+':2','Eksik tutar bildir'):''):
@@ -197,7 +197,7 @@ function transition(id,target,confirmed){
   return
  }
  if(failure())return
- if(target===1)p.ref='DEMO-'+(100+p.id)
+ if(target===1)p.ref='MF-'+(100+p.id)
  p.stage=target
  finish(phaseNames[target],'periods')
 }

@@ -40,8 +40,8 @@ button:hover{background:#eff5ef}button:active{transform:scale(.985)}button:disab
 .contours{position:absolute;inset:auto 0 0;height:38%;z-index:-1;background:repeating-radial-gradient(ellipse 67% 46% at 0% 69%,transparent 0 11px,#bbf5cd26 12px,transparent 13px);mask-image:linear-gradient(transparent,#000 50%,transparent 96%);pointer-events:none}
 .desk{margin-left:var(--rail)}.top{background:#fff;border-bottom:1px solid var(--line);padding:0 clamp(22px,3.1vw,58px);height:74px;color:var(--gray);font-size:14px}
 .top .row{gap:16px}.top .row>.icon{width:15px}.top b{color:var(--ink);font-weight:600}
-.demobtn{font-size:13px;font-weight:600;border:1px solid #dae6da;background:#f5f9f4;color:#2b6551;min-height:30px;border-radius:30px;padding-inline:12px;gap:7px}
-.demobtn:before,.tag:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+
+.tag:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .bell{position:relative}.bell i{position:absolute;background:#e78544;border-radius:50%;height:9px;width:9px;border:1px solid #fff;top:6px;right:9px}
 .switch{border-left:1px solid var(--line);padding-left:18px;border-radius:0}.switch:hover{background:none}.switch .icon{width:16px}
 .avatar,.stamp{display:inline-flex;justify-content:center;align-items:center;flex:none}
@@ -126,7 +126,7 @@ table,tbody,tr{display:block}thead{position:absolute;clip-path:inset(50%);width:
 tr{padding:12px 18px;border-top:1px solid var(--line)}td{display:flex;align-items:center;justify-content:space-between;border:none;padding:3px 0;gap:16px;font-size:13px;text-align:right}
 td:before{content:attr(data-label);color:var(--gray);text-align:left;font-weight:400}td:first-child:before{display:none}td:first-child{text-align:left;font-size:14px;font-weight:600;margin-bottom:3px}
 }
-@media(max-width:540px){.top .row>b{font-size:12px}.top .row{gap:5px}.kpi{padding:13px}.kpi strong{font-size:20px}.kpi .row{font-size:12px;gap:5px}.kpi .stamp{width:28px;height:28px;border-radius:8px}.kpi .icon{width:16px}.formgrid{grid-template-columns:1fr}.chart>small:nth-of-type(even){visibility:hidden}.heading h1{font-size:25px}.heading{gap:10px}.heading p{font-size:12px}.trend,.pad,dialog{padding:16px}.heading .primary{font-size:13px}.list h2,h2{font-size:18px}.chart{margin-right:20px}.trend select{font-size:12px}.slide button,.round{min-height:42px;width:42px}.bell{min-width:33px}.top .row{min-width:0}.switch .avatar{width:32px;height:32px}.actions{gap:8px}.actions button{padding-inline:10px}.demobtn{min-height:36px}}
+@media(max-width:540px){.top .row>b{font-size:12px}.top .row{gap:5px}.kpi{padding:13px}.kpi strong{font-size:20px}.kpi .row{font-size:12px;gap:5px}.kpi .stamp{width:28px;height:28px;border-radius:8px}.kpi .icon{width:16px}.formgrid{grid-template-columns:1fr}.chart>small:nth-of-type(even){visibility:hidden}.heading h1{font-size:25px}.heading{gap:10px}.heading p{font-size:12px}.trend,.pad,dialog{padding:16px}.heading .primary{font-size:13px}.list h2,h2{font-size:18px}.chart{margin-right:20px}.trend select{font-size:12px}.slide button,.round{min-height:42px;width:42px}.bell{min-width:33px}.top .row{min-width:0}.switch .avatar{width:32px;height:32px}.actions{gap:8px}.actions button{padding-inline:10px}}
 @media(prefers-reduced-motion:no-preference){dialog[open],main,.player{animation:appear .2s ease-out}@keyframes appear{from{opacity:0;transform:translateY(4px)}}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -161,7 +161,7 @@ td:before{content:attr(data-label);color:var(--gray);text-align:left;font-weight
 .destination iframe{width:100%;height:clamp(160px,27vh,240px);border:0;border-radius:15px}
 .destination a{color:#14634f;font-weight:700;white-space:nowrap}
 #sessionControls button{flex:1}
-@media(max-width:420px){.player .logo{gap:5px;font-size:21px;letter-spacing:-1px}.player .logo img{width:30px;height:30px}.player .row{gap:4px}.player .bare{padding:3px}.player .demobtn{padding-inline:6px}}
+@media(max-width:420px){.player .logo{gap:5px;font-size:21px;letter-spacing:-1px}.player .logo img{width:30px;height:30px}.player .row{gap:4px}.player .bare{padding:3px}}
 
 .top .logo{display:none;color:#103e36}
 @media(max-width:1040px){
@@ -174,7 +174,6 @@ td:before{content:attr(data-label);color:var(--gray);text-align:left;font-weight
  .top .logo{font-size:18px;gap:4px}
  .top .logo img{width:27px;height:27px}
  .top .row{gap:2px}
- .top .demobtn{padding-inline:6px}
  .top .bare{padding:4px}
  .top .switch .icon{display:none}
 }
