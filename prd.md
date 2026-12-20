@@ -177,7 +177,7 @@ Henüz kayıt yok.
 ### C · Saat
 
 <!-- sync:C -->
-- [P0-C](docs/changes/P0-C/001.md) · **sürüyor** — FR-01 ve AC-15 için WATCH 5 referans profili koşullu. Cihaz ve imza doğrulaması bekleniyor.
+- [P0-C](docs/changes/P0-C/001.md) · **sürüyor** — FR-01 ve AC-15 için demo etkinlik özeti ve kalıcı alındı yanıtı tanımlandı. Fiziksel saat kanıtı ayrı tutulur.
 <!-- /sync:C -->
 
 ### X · Entegrasyon

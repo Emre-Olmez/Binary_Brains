@@ -1,0 +1,6 @@
+**
+!tools/watch-sim/*.py
+!tools/watch-sim/requirements.lock
+!contracts/watch/*.json
+!contracts/watch/examples/*.json
+!tests/watch/*.py

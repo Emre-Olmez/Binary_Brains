@@ -164,7 +164,7 @@ Henüz kayıt yok.
 ### C · Saat
 
 <!-- sync:C -->
-- [P0-C](docs/changes/P0-C/001.md) · **sürüyor** — Uygunluk için apps/watch/README.md içinde üretici bilgisi ile gerçek gözlem ayrıldı. Fiziksel izinler doğrulanana kadar demo kullanılır.
+- [P0-C](docs/changes/P0-C/001.md) · **sürüyor** — contracts/watch/ altında UTC, tam metre ve saniye ile tekil oturum ve revizyon denetimleri var. Simülatör bağımlılıkları tools/watch-sim/requirements.lock içinde sabittir.
 <!-- /sync:C -->
 
 ### X · Entegrasyon
