@@ -28,7 +28,15 @@
 | Saat v1 | C | `contracts/watch/activity-v1.schema.json`, kayıt ve alındı örnekleri | A bağımsız sahte saat kaynağıyla test eder |
 | Jüri senaryosu | P0-X | `tests/e2e/` altında beklenen sonuçlar ve veri sıfırlama yöntemi | B sunucu verisini, A görünümü, C mesajları ayrı üretir |
 
-**Ortak örnek** — `event-a`, `ngo-a`, `session-037`, `running`, 3.000 m, 1.200 sn, sabit UTC başlangıç ve bitiş. Saat mesajında şema sürümü, oturum kimliği ve kayıt revizyonu bulunur. Telefonda kalıcı kayıttan sonra aynı oturum ve revizyon için alındı cevabı döner. API puanı hesaplar. Beklenen sonuç A için 30 puan, 20 serbest puanda değişiklik yok. Kaynak `demo` olarak açıkça işaretlenir. Üretimde istemcinin beyanı yetki kanıtı olamaz.
+**Ortak test girdisi** — Katılımcı `event-a` etkinliğine koşudan önce katılmıştır. Etkinliğin STK'sı `ngo-a`, kişi başı hedefi 5.000 m, başlangıçtaki serbest bakiye 20 puandır. Koşu boyunca etkinlik aktiftir. Aşağıdaki değerler test girdisidir. Alan adlarını B ve C kendi şemalarında tanımlar.
+
+| Bilgi | Sabit değer |
+| --- | --- |
+| Kaynak, spor, oturum, revizyon | `demo`, `running`, `session-037`, `1` |
+| Başlangıç ve bitiş | `2026-12-01T09:00:00Z` ve `2026-12-01T09:20:00Z` |
+| Mesafe ve aktif süre | 3.000 metre, duraklamasız 1.200 saniye |
+
+C aynı özeti iki kez yollar. A ilk kalıcı yazımdan sonra ACK döner. İlk ACK kaybolursa aynı oturum ve revizyonu tekrar onaylar. P0'da telefonda tek bekleyen kayıt kalır. P1'de gerçek API tek aktivite için `ngo-a`'ya ayrılmış 30 puan hesaplar. Serbest bakiye 20 puan kalır. Üretimde istemcinin beyanı yetki kanıtı olamaz.
 
 Bir sözleşmede alan değişikliği önce sahibi tarafından küçük bir PR ile yayımlanır. Tüketici incelemesi ve geriye uyumluluk testi gerekir. Önce isteğe bağlı alan eklenir, okuyucular geçirilir, eski alan sonraki sürümde kaldırılır. Kırıcı değişiklik yeni sürüm alır.
 
@@ -44,6 +52,30 @@ Her tabloda görev kimliği, bağımlılık, teslim ve doğrulama vardır. Kayı
 | P0-B | Yok | API iskeleti, yerel PostgreSQL, ilk migration, HTTP v1, demo hesapları ve iki STK. Boş veritabanından kurulumu ve kullanıcı/kurum ayrımını göster. AC-14 |
 | P0-C | Yok | Model, işletim sistemi, imza, sensör ve Wear Engine izin matrisi. Saat v1, tek özet ve alındı mesajı, çalışan simülatör. Gerçek cihaz kanıtı ayrıca tutulur. AC-15 |
 | P0-X | P0-A, P0-B, P0-C | **B** ortak örneğin iki sözleşmede aynı anlamı taşıdığını ve temiz kurulum adımlarını doğrular. Cihaz engeli varsa demo yolunu işaretler. |
+
+#### P0 doğrulama adımları
+
+[Sürüm tablosu](prd.md#p0-teknoloji-matrisi) kurulum girdisidir. Aşağıdaki kontroller ilgili proje, kilit dosyaları ve testler oluşturulduğunda çalışır. Eksik aracı veya projeyi görev kaydına `denenmedi` gerekçesiyle yaz.
+
+**A · Telefon** — `apps/android/` içinde çalış. Windows'ta `./gradlew` yerine `.\gradlew.bat` kullan.
+
+1. `./gradlew --version` ile Gradle ve JVM'i doğrula. Bu çıktıda Kotlin satırı Gradle'ın kendi derleyicisini gösterir. Projenin Kotlin eklentisini `./gradlew buildEnvironment :app:buildEnvironment` ile, AndroidX sürümlerini `./gradlew :app:dependencies --configuration debugRuntimeClasspath` ile karşılaştır.
+2. `./gradlew :app:checkDebugAarMetadata :app:assembleDebug :app:lintDebug :app:testDebugUnitTest` komutuyla SDK uyumunu, derlemeyi, Lint ve birim testlerini doğrula.
+3. En düşük ve hedef API'de sunucu bağlantısını kes, aynı özeti iki kez ver ve uygulamayı yeniden başlat. Tek bekleyen kayıt korunmalı.
+
+**B · API** — `backend/` içinden çalış. Çözümde `tests/api/` projelerinin de yer aldığını kontrol et.
+
+1. `dotnet --version` ve `dotnet --list-runtimes` ile SDK'yı ve kurulu çalışma zamanlarını kontrol et. `dotnet tool restore` ardından `dotnet ef --version` çalıştır.
+2. `dotnet restore --locked-mode` ardından `dotnet package list --include-transitive --no-restore` ile çözümlenen sürümleri kontrol et. `dotnet build --no-restore` ile derle.
+3. Test sunucusunda `SHOW server_version` çalıştır. Boş test veritabanına ilk göçü uygula, demo hesaplarını yükle ve `dotnet test --no-build` çalıştır. Başka kurumun kaydına erişim reddedilmeli. HTTP örnekleri sözleşmeye uymalı.
+
+**C · Saat** — `tools/watch-sim/` ortamında çalış.
+
+1. `python --version` ve `python -m pip show jsonschema` ile sürümleri denetle. `Draft202012Validator.check_schema` ile şemayı, sonra doğrulayıcının `validate` yöntemiyle kayıt ve ACK örneklerini sına. Revizyonsuz girdi reddedilmeli.
+2. İlk ACK'yi düşür. Aynı kayıt yeniden gönderilmeli. Eski ACK yeni revizyonu silmemeli. Simülatör komutunu ve sonucunu kaydet.
+3. Fiziksel cihaz için model, OS, SDK, imza uygunluğu, izinler, sensör ve çift yönlü mesaj sonuçlarını ayrı yaz. Bilinmeyenleri açık bırak.
+
+**X · Entegrasyon** — Temiz kurulumda alanların komutlarını tekrarla. `session-037` için iki sözleşmedeki birimleri, UTC aralığını ve kaynağı karşılaştır. İki teslim tek kalıcı kayıt üretmeli. Gerçek API'de puan kazanımı P1-X'te sınanır.
 
 **Geçiş** — A, B ve C ortak bir kimlik ve birimle çalışır. Fiziksel cihaz izni bekleniyorsa simülasyonla P1 açılır. Donanım kontrolü açık kalır.
 
@@ -125,5 +157,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/002.md) · **planlandı** — Altı yerel Codex becerisi hazır. P0-X geçişi hâlâ P0-A, P0-B ve P0-C teslimlerini bekliyor.
+- [P0-X](docs/changes/P0-X/003.md) · **planlandı** — P0-A/B/C için kurulum ve doğrulama adımları tanımlandı. P0-X geçişi alan teslimlerini bekliyor. Ortak örnekte P0 tek kaydı, P1 tek kazanımı sınar.
 <!-- /sync:X -->

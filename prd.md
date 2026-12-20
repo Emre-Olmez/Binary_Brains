@@ -81,6 +81,43 @@ Mesafe metre, puan binde birim, para kuruş cinsinden tutulur. Kesirler birikir.
 
 **Canlı kullanıma çıkış** — Şirketlere izinli anonim veri sunma iş fikri ayrı doğrulama gerektirir. Kullanıcı izni tek başına ticari kullanım hakkı sağlamaz. [Huawei Health Kit koşulları](https://developer.huawei.com/consumer/en/doc/app/70941808/), veri işleme amacı, aktarım, saklama, yeniden kimliklendirme riski, tahsilat kanıtı ve sözleşme doğrulanmadan gerçek araştırma, sponsor hesabı ve reklam hedefleme açılmaz. Demo verisi sağlık deposuna yazılmaz.
 
+### P0 teknoloji matrisi
+
+**Seçim tarihi 20 Aralık 2026.** İlk kurulumu yapan geliştirici veya ajan aşağıdaki sürümleri kullanır. Sürüm değişiklikleri bu tabloda yönetilir. [Karar kaydı](docs/adr/P0-X-teknoloji-surumleri.md) kaynakları ve uyumluluk gerekçelerini, [çalışma sözleşmesi](Agent.md#sürüm-yönetimi) kilitleme adımlarını, [P0 planı](roadmap.md#p0-doğrulama-adımları) kabul kanıtlarını gösterir.
+
+- **Seçildi** ifadesi ilk kurulum hedefini belirtir. Derleme, bağımlılık çözümleme ve cihaz sonuçları ilgili görev kaydında ayrıca kanıtlanır.
+- **Koşullu** satırlar yalnız belirtilen fiziksel profil doğrulanırsa uygulanır. Model veya izin bilgisi eksikse P0-C simülatörle ilerler. FR-01 ve AC-15 için fiziksel destek açık kalır.
+
+#### A · Android telefon
+
+| Bileşen | Seçildi | Uygulama sınırı |
+| --- | --- | --- |
+| Android SDK | `minSdk = 24`, `compileSdk = 37`, `targetSdk = 37` | En düşük telefon sürümünü WorkManager belirler. API 24 ve 37 üzerinde çevrimdışı kuyruğu sına. |
+| Derleme | Android Gradle Plugin `9.2.1`, Gradle Wrapper `9.7.0`, JDK `17`, SDK Build Tools `36.0.0` | AGP'nin varsayılan Build Tools sürümünü kullan. Java ve Kotlin JVM hedeflerini `17` yap. |
+| Kotlin ve Compose derleyicisi | Kotlin `2.4.21`, `org.jetbrains.kotlin.plugin.compose` `2.4.21`, `com.google.devtools.ksp` `2.3.16` | AGP'nin yerleşik Kotlin desteğini kullan. Compose eklentisini `apps/android/build.gradle.kts` içindeki `plugins` bloğunda sürüm kataloğundan al. `org.jetbrains.kotlin.android` veya kapt ekleme. |
+| Arayüz | `androidx.compose:compose-bom` `2026.09.00`, `activity-compose` `1.13.1`, `lifecycle-runtime-compose` ve `lifecycle-viewmodel-compose` `2.11.1` | Compose UI ve Material 3 sürümlerini BOM yönetir. Activity ve Lifecycle ayrı sabitlenir. |
+| Kalıcı kuyruk | Room `2.8.5`, WorkManager `2.12.0` | `room-runtime` ve KSP ile `room-compiler` aynı sürümde kalır. `work-runtime` bekleyen kaydı yeniden gönderir. Alındı yanıtı (ACK) kalıcı yazımdan sonra döner. AC-07, AC-15 |
+
+#### B · Sunucu ve HTTP
+
+| Bileşen | Seçildi | Uygulama sınırı |
+| --- | --- | --- |
+| Modüler monolit | .NET `10` LTS, SDK `10.0.405`, `net10.0`, C# `14.0`, .NET ve ASP.NET Core Runtime `10.0.16` | Tek API süreci iş kurallarını ve yetki denetimini yürütür. SDK ve çalışma zamanı sürümlerini ayrı doğrula. |
+| Veri erişimi ve göç | EF Core, Relational, Design ve yerel `dotnet-ef` `10.0.16` | `Microsoft.EntityFrameworkCore` ailesini aynı yamada tut. Design ve göç aracı geliştirme içindir. |
+| Veritabanı | PostgreSQL `18.7`, `Npgsql.EntityFrameworkCore.PostgreSQL` ve `Npgsql` `10.0.4` | Tek kalıcı sunucu veritabanı. İşlem, tekillik ve eşzamanlılık testlerini gerçek PostgreSQL üzerinde yap. AC-10, AC-12–14 |
+| HTTP sözleşmesi | API `v1`, OpenAPI `3.1.2`, `info.version` başlangıcı `1.0.0` | `contracts/http/openapi.yaml` B'ye aittir. A aynı örnekleri tüketir. OpenAPI biçim sürümü ile ürün API sürümü bağımsızdır. |
+
+#### C · Saat ve telefon bağlantısı
+
+| Bileşen | Durum ve sürüm | Uygulama sınırı |
+| --- | --- | --- |
+| Saat mesajları | **Seçildi** · Saat `v1`, JSON Schema Draft `2020-12` | `contracts/watch/activity-v1.schema.json` için `$schema` değeri `https://json-schema.org/draft/2020-12/schema`. Şema sürümü, oturum kimliği ve kayıt revizyonu ayrı alanlardır. |
+| Simülatör | **Seçildi** · CPython `3.12`, `jsonschema==4.26.0` | `tools/watch-sim/` içinde çalışır. Kaynak `demo` olur. Telefonla aynı kayıt ve ACK örneklerini kullanır. Huawei hesabı veya SDK gerekmez. |
+| Fiziksel saat | **Koşullu** · HUAWEI WATCH 5, HarmonyOS `5.1.0` (API `18`), DevEco Studio `5.1.0.849`, HarmonyOS SDK `5.1.0` (`Ohos_sdk_public 5.1.0.110`) | Bu referans profilde ArkTS, ArkUI ve Stage modeli kullanılır. Lite Wearable çıkarsa C, JS ve uyumlu SDK sürümlerini model kanıtıyla yeniden seçer. |
+| Android bağlantısı | **Koşullu** · Android `14` (API `34`) prova telefonu, `com.huawei.hms:wearengine:5.0.3.304`, Huawei Health en az `14.0.12.310` | A telefon adaptörünü, C saat yeteneklerini doğrular. Bu SDK sürümü yalnız telefona aittir. Diğer Android sürümlerinde saat bağlantısı ayrıca sınanır. |
+
+JDK ve CPython için belirtilen serinin güncel güvenlik yamasını kullan, tam sürümü test kanıtına yaz. Belge araçlarının Python 3.10+ gereksinimi simülatörden bağımsızdır.
+
 ## 5. Kabul senaryoları
 
 Aşağıdaki örnekler test şartıdır. Sonuçlar ilgili görev kaydında kanıtlanır.
@@ -133,5 +170,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/002.md) · **planlandı** — AC-01–AC-16 için geliştirme ve doğrulama rehberleri eklendi. Ürün davranışı değişmedi, kabul senaryoları çalıştırılmadı.
+- [P0-X](docs/changes/P0-X/003.md) · **planlandı** — Telefon, sunucu, sözleşmeler ve simülatör için ilk kurulum sürümleri seçildi. FR-01 ve AC-15 kapsamında fiziksel saat profili koşullu. Ürün davranışı değişmedi.
 <!-- /sync:X -->

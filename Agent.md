@@ -77,7 +77,22 @@ Kapsamlı değişikliklerde kısa bir mimari karar kaydı ekle. `docs/adr/<göre
 
 ## 4. Mimari ve kod kalitesi
 
-Teknoloji tabanı öneri olarak Android'de Kotlin, Compose, Room ve WorkManager, model doğrulamasına göre saatte ArkTS veya Lite JS, sunucuda ASP.NET Core 10 modüler monolit ve PostgreSQL 18'dir. Mimari seçimleri uygulamadan önce hedef cihazı ve iş gereksinimlerini doğrula. Gereksiz bağımlılık, ek süreç veya ikinci veritabanı ekleme.
+### Sürüm yönetimi
+
+1. Görev kimliğini [roadmap](roadmap.md) içinden bul. İlgili FR ve AC satırlarını, [P0 teknoloji matrisini](prd.md#p0-teknoloji-matrisi) ve [karar kaydını](docs/adr/P0-X-teknoloji-surumleri.md) oku. Ürün davranışını PRD, yolları roadmap, çözümlenen sürümleri alanın kilit dosyaları gösterir.
+2. İlk kurulumda matrisin **seçildi** satırlarını uygula. **Koşullu** satırlar için önce model ve izin kanıtı ara. Simülatörün kurulumu fiziksel saat SDK'sına bağlı olmasın. Görev dışındaki alanların dosyalarını oluşturma.
+3. Mevcut projede önce beyan edilen ve gerçekten çözümlenen sürümleri karşılaştır. Tutarsızlık varsa bileşeni, beklenen ve bulunan sürümleri, kanıt yolunu ve etkilenen testi kaydet. Kilidi silme veya yerel makinedeki sürüme sessizce geçme. Etkilenmeyen işlere devam et.
+4. Sürüm değişikliğinde sağlayıcının uyumluluk tablosunu ve destek durumunu kontrol et. `latest`, `+` ile biten dinamik sürüm, kayan konteyner etiketi veya ön sürüm kullanma. Ortak karar değişiyorsa önce X matris ve gerekçeyi günceller. Alan sahibi kendi dalında bağımlılıkları ve kilitleri birlikte değiştirip temiz kurulumla sınar.
+
+| Sahip | İlk kurulumda üretilecek dosyalar ve kontroller |
+| --- | --- |
+| A | `apps/android/` altında `gradle/wrapper/gradle-wrapper.properties` ile Gradle dağıtımını ve sağlama toplamını, `gradle/libs.versions.toml` ile eklentileri ve kütüphaneleri sabitle. Bağımlılık kilitlemeyi etkinleştir, çözümlenen yapılandırmaların `gradle.lockfile` dosyalarını sakla. BOM kapsamındaki bileşenlere tek tek sürüm verme. |
+| B | `backend/global.json` içinde tam SDK sürümü, `rollForward` değeri `disable` ve `allowPrerelease` değeri `false` olsun. `backend/Directory.Packages.props` içinde merkezi NuGet sürümlerini, `backend/.config/dotnet-tools.json` içinde yerel EF aracını tut. `tests/api/` altındaki projelere aynı sürüm dosyasını açıkça içe aktar. İlk `dotnet restore --use-lock-file` sonrasında `packages.lock.json` dosyalarını kaydet. PostgreSQL kurulumunu `infra/api/` altında sabitle. |
+| C | `tools/watch-sim/` içinde Python sürümünü ve doğrudan/dolaylı paketleri tam sürümleriyle kaydet. `contracts/watch/` içine şema ve örneklerini koy. Fiziksel profil seçilirse `apps/watch/` altında SDK hedefini, derleme ayarlarını ve paket kilidini sakla. İmza anahtarı veya cihaz kimliği ekleme. |
+
+Sürüm kanıtında görev, ortam, çalıştırılan komut, beklenen değer, gözlenen değer ve sonuç bulunur. Sonuç `geçti`, `kaldı` veya gerekçesiyle `denenmedi` olur. Bir paketin yayımlanmış olması projede derlendiğini göstermez.
+
+### Tasarım ilkeleri
 
 | SOLID ilkesi | Bu depoda uygulanışı | İnceleme sorusu |
 | --- | --- | --- |
@@ -146,5 +161,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/002.md) · **planlandı** — .agents/skills altında bb-android, bb-watch, bb-api, bb-ledger, bb-privacy ve bb-verify görev kapsamına göre kullanılabilir. ECC kaynakları sabit sürüme bağlıdır.
+- [P0-X](docs/changes/P0-X/003.md) · **planlandı** — Sürüm seçimi PRD'de, gerekçe docs/adr/P0-X-teknoloji-surumleri.md içinde. Alan sahipleri ilk kurulumda bağımlılıkları kilitler ve çözümlenen sürümleri kanıtlar.
 <!-- /sync:X -->

@@ -21,6 +21,7 @@ class DocumentTests(unittest.TestCase):
         self.root = Path(temp.name).resolve()
         for name in (*docs.DOCS, "AGENTS.md", ".gitattributes"):
             shutil.copyfile(docs.ROOT / name, self.root / name)
+        shutil.copytree(docs.ROOT / "docs/adr", self.root / "docs/adr")
         override = patch.object(docs, "ROOT", self.root)
         override.start()
         self.addCleanup(override.stop)
