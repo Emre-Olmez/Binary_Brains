@@ -184,5 +184,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/007.md) · **sürüyor** — AC-07, AC-14 ve AC-15 için özet ve yetki sözleşmeleri sınandı. Android 17 test JVM'i Robolectric desteği için 21, uygulama derleme hedefi 17 kalır.
+- [P0-X](docs/changes/P0-X/007.md) · **sürüyor** — AC-07 ve AC-15 için iki özet sözleşmesi, AC-14 ve AC-16 için yetki sınırları sınandı. Android 17 test JVM'i Robolectric desteği için 21, uygulama derleme hedefi 17 kalır.
 <!-- /sync:X -->

@@ -148,7 +148,7 @@ Her fazın ilk üç görevi paraleldir. **Hedef ve işlem** sütunundaki yollar 
 | P0-C.02 | [ ] | `contracts/watch/` altında kayıt ve ACK örnekleri. `tools/watch-sim/` içinde `python --version`, `python -m pip show jsonschema`, `Draft202012Validator.check_schema` ve `validate` | Şemalar ve örnekler geçer. Eksik revizyon, yanlış birim ve ters zaman aralığı reddedilir. |
 | P0-C.03 | [ ] | `tools/watch-sim/` ve `tests/watch/` içinde aynı özeti gönder, ilk ACK'yi düşür, yeniden başlat. | Kayıt aynı oturum ve revizyonla gider. Doğru ACK yeniden gönderimi durdurur. Sahte ölçüm gerçek sağlık deposuna yazılmaz. |
 | P0-X.05 | [ ] | `tests/e2e/P0/` içinde [ortak senaryoyu](#ortak-senaryo) ve yalnız test verisini yeniden kurma yöntemini kaydet. | İki şema aynı süre, mesafe, UTC aralığı ve kaynağı ifade eder. Simülatör iki kez gönderir, telefon bir kez saklar. |
-| P0-X.06 | [ ] | Boş deneme ortamında kurulum, şema, erişim ve log testlerini birleştir. | Temiz kurulum tekrarlanır. API'den gelen güvenli olay ile altyapı deneme olayı ayrı kanıtlanır. |
+| P0-X.06 | [x] | Boş deneme ortamında kurulum, şema, erişim ve log testlerini birleştir. | Temiz kurulum tekrarlanır. API'den gelen güvenli olay ile altyapı deneme olayı ayrı kanıtlanır. |
 
 **Kapanış** — Yeniden başlatma sonrasında tek bekleyen kayıt, gerçek PostgreSQL üzerinde kurum ayrımı ve uygulamadan sorgulanabilen güvenli olay birlikte gösterilirse P1 açılır. Birim farkı, kayıp kayıt veya veri sızıntısı varsa ilgili sözleşmeye dön, bozuk örneği regresyon testine ekle ve P0-X'i yeniden çalıştır.
 
@@ -320,5 +320,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/007.md) · **sürüyor** — P0-X.05 iki teslimin HTTP ve saat şemasına uygunluğunu doğruladı. Android kuyruğu ve P0-X.06 temiz kurulum provası açık.
+- [P0-X](docs/changes/P0-X/007.md) · **sürüyor** — P0-X.06 iki temiz kurulumda geçti. P0-X.05 için aynı özet iki kez teslim edildi. Telefon kuyruğu ve ACK dönüşü A dalındaki testleri bekliyor.
 <!-- /sync:X -->

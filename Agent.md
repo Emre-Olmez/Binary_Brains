@@ -170,5 +170,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/007.md) · **sürüyor** — tests/e2e/P0/scenario.py yanlış birimi, eksik revizyonu ve istemci puanını reddeder. API gövdeleri ayrı ayrı OpenAPI şemalarına göre denetlenir.
+- [P0-X](docs/changes/P0-X/007.md) · **sürüyor** — tests/e2e/P0/verify.ps1 her provada ayrı bir Compose projesi kullanır. Altyapı deneme olayı ve API yetki olayları ayrı denetlenir. Tekrar komutları tests/e2e/P0/README.md içinde.
 <!-- /sync:X -->
