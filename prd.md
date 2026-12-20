@@ -166,7 +166,7 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 ### A · Android
 
 <!-- sync:A -->
-Henüz kayıt yok.
+- [P0-A](docs/changes/P0-A/001.md) · **sürüyor** — FR-01, FR-10, AC-07 ve AC-15 için Android kabuğu ve kalıcı kuyruk. Aynı özet tek kayıt kalır, kayıt kesinleşmeden ACK dönmez. P0 puan üretmez.
 <!-- /sync:A -->
 
 ### B · Backend

@@ -152,7 +152,7 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 ### A · Android
 
 <!-- sync:A -->
-Henüz kayıt yok.
+- [P0-A](docs/changes/P0-A/001.md) · **sürüyor** — Android araçları Docker içinde çalışır. Bağımlılık kilidi zorunludur. Sahte sunucu uygulama içindedir ve her açılışta bağlantısı kapalıdır. WorkManager ile arka plan gönderimi gerçek API ile P1-A'ya kaldı.
 <!-- /sync:A -->
 
 ### B · Backend

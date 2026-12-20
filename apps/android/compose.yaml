@@ -1,0 +1,20 @@
+name: bb-android
+services:
+  android:
+    build: .
+    cpus: 3
+    environment:
+      JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2
+    volumes:
+      - .:/workspace/apps/android
+      - ../../tests/android:/workspace/tests/android:ro
+      - ../../contracts:/workspace/contracts:ro
+      - cache:/home/gradle/.gradle
+      - maven:/root/.m2
+      - app-build:/workspace/apps/android/app/build
+      - work:/workspace/apps/android/.gradle
+volumes:
+  cache:
+  maven:
+  app-build:
+  work:
