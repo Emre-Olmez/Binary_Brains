@@ -184,5 +184,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/008.md) · **sürüyor** — AC-07 ve AC-15 için teslim provası Windows PowerShell 5.1'de de çalışır. Ürün davranışı ve sözleşmeler değişmedi.
+- [P0-X](docs/changes/P0-X/009.md) · **sürüyor** — AC-07 ve AC-15 için simülatörün iki teslimi telefonda tek kayıt olur. Telefonun ACK'si yeniden gönderimi durdurur. Sonuç Robolectric ve simülatör kanıtıdır.
 <!-- /sync:X -->

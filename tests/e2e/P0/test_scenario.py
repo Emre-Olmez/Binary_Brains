@@ -24,3 +24,20 @@ class ScenarioTests(unittest.TestCase):
         for change in ({"revision": 2}, {"sessionId": "other"}, {"status": "sent"}):
             with self.assertRaises(ValueError):
                 scenario.check_ack({**ack, **change})
+
+    def test_phone_report_needs_both_android_levels(self):
+        case = '<testcase name="offlineRetryAfterReopen{}">{}</testcase>'
+        report = "<testsuite>{}</testsuite>".format
+        scenario.check_phone_report(report(case.format("[24]", "") + case.format("", "")))
+        for cases in ("", case.format("", ""), case.format("[24]", "") + case.format("", "<skipped/>"),
+                      case.format("[24]", "<failure/>") + case.format("", "")):
+            with self.subTest(cases=cases), self.assertRaises(ValueError):
+                scenario.check_phone_report(report(cases))
+
+    def test_phone_ack_closes_the_outbox(self):
+        before = {"pending": 1, "delivered": 0, "attempts": 2}
+        after = {"pending": 0, "delivered": 1, "attempts": 2}
+        scenario.check_closed(before, after, "")
+        for args in ((before, before, ""), (after, after, ""), (before, after, "{}")):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                scenario.check_closed(*args)
