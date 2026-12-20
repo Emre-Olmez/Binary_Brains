@@ -320,5 +320,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/006.md) · **sürüyor** — Alan becerileri listesine dal, commit, PR ve birleştirme için bb-github eklendi. P0-X.05–06 ile P0-A/B/C teslimleri açık kalıyor.
+- [P0-X](docs/changes/P0-X/007.md) · **sürüyor** — P0-X.05 için HTTP ve saat örnekleri karşılaştırıldı. Simülatörün Android kuyruğuna iki teslimi ve P0-X.06 temiz kurulum provası açık.
 <!-- /sync:X -->

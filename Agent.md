@@ -170,5 +170,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/006.md) · **sürüyor** — bb-github tamamlanan her adımı testleri geçince ayrı Conventional Commits commit'i yapar. Push, PR ve birleştirme ayrı yetkidir. Ajan dalı claude/ önekini de alır. bb-verify Docker docs check komutunu kullanır.
+- [P0-X](docs/changes/P0-X/007.md) · **sürüyor** — tests/e2e/P0/scenario.py aynı iki hatalı örneği kabul etmemek için süre, metre, UTC, kaynak, kimlik ve ACK değerlerini ortak senaryoya göre denetler.
 <!-- /sync:X -->

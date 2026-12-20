@@ -183,5 +183,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/006.md) · **sürüyor** — Ürün davranışı, FR ve AC satırları değişmedi. Yeni beceri yalnız Git ve GitHub teslim sürecini tanımlar. Kabul senaryoları çalıştırılmadı.
+- [P0-X](docs/changes/P0-X/007.md) · **sürüyor** — FR-01 ve AC-07/15 için iki teslim, tek kalıcı kayıt ve revizyona bağlı ACK sınanır. P0 bakiyeyi değiştirmez.
 <!-- /sync:X -->
