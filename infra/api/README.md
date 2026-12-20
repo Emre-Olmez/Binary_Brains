@@ -51,3 +51,32 @@ try {
 }
 docker compose run --rm --no-deps api-tests
 ~~~
+
+## Jüri demosu · etkinlik, sponsor ve bağış
+
+Bu dilim teslim için faz kapılarından bağımsız hazırlandı. Veri bellekte tutulur, kurgusaldır ve sunucu yeniden başlayınca başlangıç durumuna döner. PostgreSQL veya log servisi gerektirmez.
+
+| Rol | Yapabildiği |
+| --- | --- |
+| STK | Etkinlik açar, firmaya sponsorluk teklifi gönderir, katılımcıları ve gelen bağışı görür |
+| Firma | Teklifi kabul eder veya etkinliğe doğrudan sponsor olur |
+| Katılımcı | Etkinliğe katılır, km kaydeder, puanını etkinliğin STK'sına bağışlar |
+
+Kurallar: koşu ve yürüyüşte 1 km 10 puan, bisiklette 5 puan. Katılım tek başına puan vermez. Kişi hedefini aşan mesafe puan getirmez. Puan yalnız etkinliğin STK'sına bağışlanır. 1 puan 10 kuruştur ve sponsor bütçesinden düşer. Bütçe yetmezse bağış reddedilir. `Idempotency-Key` aynı kayıt ve bağışın iki kez yazılmasını önler.
+
+Depo kökünde çalıştır. Restore katmanı kilit dosyalarına bağlıdır. API imajı daha önce derlendiyse yalnız kaynak yeniden derlenir, indirme olmaz.
+
+~~~sh
+docker build --pull=false -f infra/api/Dockerfile -t bb-demo-api .
+docker run --rm -p 8090:8080 -e ASPNETCORE_ENVIRONMENT=Demo -e ASPNETCORE_HTTP_PORTS=8080 bb-demo-api dotnet Api/bin/Release/net10.0/Api.dll
+~~~
+
+Bilgisayarda `http://localhost:8090` açılır. Katılımcı ekranı mobil uygulama, STK ve firma ekranları web panelidir. Rol üstteki "Demo hesap" seçicisinden değişir.
+
+Android telefonu aynı bilgisayara USB ile bağla. USB hata ayıklamayı aç, ardından:
+
+~~~sh
+adb reverse tcp:8090 tcp:8090
+~~~
+
+Telefondaki Chrome'da `http://localhost:8090` adresini aç. Menüden "Uygulamayı yükle" veya "Ana ekrana ekle" seçilince adres çubuğu olmadan uygulama gibi açılır. Demo öncesi alttaki "Demoyu sıfırla" bağlantısıyla başlangıç verisine dön.

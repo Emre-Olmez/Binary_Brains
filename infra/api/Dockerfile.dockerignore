@@ -5,6 +5,7 @@
 !backend/Api/**/*.cs
 !backend/Api/Api.csproj
 !backend/Api/packages.lock.json
+!backend/Api/wwwroot/**
 !tests/api/*.cs
 !tests/api/Api.Tests.csproj
 !tests/api/Directory.Packages.props
