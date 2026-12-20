@@ -314,7 +314,6 @@ internal val gap = Arrangement.spacedBy(12.dp)
                         preferences.edit { putInt(choiceKey,choice) }
                         go("run")
                         refresh()
-                        gate.request()
                     },{ refresh() },{ go("summary"); refresh() })
                     "summary" -> {
                         Title("Aktivite özeti",true)
@@ -324,7 +323,8 @@ internal val gap = Arrangement.spacedBy(12.dp)
                     }
                     "detail" -> {
                         val e=s.routes[selected]
-                        Landscape(e)
+                        val fixed = fixedTarget(e)
+                        if (fixed == null) Landscape(e) else MapPreview(fixed)
                         Title(e.title,true)
                         Note(charities[e.charity]+" · "+s.status(selected))
                         Panel {

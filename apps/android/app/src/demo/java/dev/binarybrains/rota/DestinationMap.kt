@@ -2,6 +2,7 @@ package dev.binarybrains.rota
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -10,10 +11,11 @@ import android.location.LocationManager
 import android.net.Uri
 import android.os.CancellationSignal
 import android.provider.Settings
-import android.webkit.*
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,36 +23,35 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import dev.binarybrains.R
 import kotlinx.coroutines.delay
 import java.util.Locale
 
-// Only these public demo destinations can be sent to the map provider.
-internal data class Destination(val name: String, val lat: Double, val lon: Double) {
-    val embed: String get() {
-        val box = listOf(lon-0.012,lat-0.006,lon+0.012,lat+0.006)
-            .joinToString(",") { String.format(Locale.US, "%.6f", it) }
-        return "https://www.openstreetmap.org/export/embed.html?bbox=$box&layer=mapnik&marker=$lat,$lon"
-    }
+internal data class Destination(
+    val name: String, val lat: Double, val lon: Double, @DrawableRes val mapResource: Int
+) {
+    val url get() = "https://www.openstreetmap.org/?mlat=$lat&mlon=$lon#map=15/$lat/$lon"
 }
 
 internal val destinations = listOf(
-    Destination("Çendik Plajı", 37.692108, 30.185003),
-    Destination("Burdur Müzesi", 37.719479, 30.286228),
-    Destination("Salda Gölü Tabiat Parkı", 37.520758, 29.681522)
+    Destination("Çendik Plajı", 37.692108, 30.185003, R.drawable.map_cendik),
+    Destination("Burdur Müzesi", 37.719479, 30.286228, R.drawable.map_museum),
+    Destination("Salda Gölü Tabiat Parkı", 37.520758, 29.681522, R.drawable.map_salda)
 )
+
 internal fun fixedTarget(route: Route?): Destination? = when(route?.location) {
     "Burdur Gölü sahili" -> destinations.first()
     else -> destinations.find { it.name == route?.location }
 }
-internal fun showMap(granted: Boolean, inForeground: Boolean) = granted && inForeground
+internal fun showDistance(granted: Boolean, inForeground: Boolean, paused: Boolean) = granted && inForeground && !paused
 private const val permission = Manifest.permission.ACCESS_COARSE_LOCATION
 private fun Context.allowed() = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 internal class PermissionGate(val granted: Boolean, val foreground: Boolean, val request: ()->Unit)
@@ -77,7 +78,7 @@ internal class PermissionGate(val granted: Boolean, val foreground: Boolean, val
     }
 }
 
-// Only a rounded distance is shown. No location is written to a workout or WebView.
+// Only a rounded distance is shown. No location is written to a workout or map.
 @SuppressLint("MissingPermission")
 @Composable private fun Distance(target: Destination) {
     val ctx=LocalContext.current
@@ -109,84 +110,49 @@ internal class PermissionGate(val granted: Boolean, val foreground: Boolean, val
     Note(distance ?: "Hedefe yaklaşık uzaklık hesaplanıyor…")
 }
 
-@SuppressLint("SetJavaScriptEnabled")
-@Composable private fun MapPreview(target: Destination) {
-    var error by remember(target) { mutableStateOf(false) }
-    var loading by remember(target) { mutableStateOf(true) }
-    var version by remember { mutableIntStateOf(0) }
-    key(version,target) {
-        LaunchedEffect(Unit) { delay(15000); if(loading) error=true }
-        Box(full.height(195.dp).clip(Round).background(Mist), contentAlignment=Alignment.Center) {
-            if(error) {
-                Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                    Note("Harita yüklenemedi. Bağlantını kontrol et.")
-                    TextButton({version++;loading=true;error=false}) { Text("Yeniden dene") }
-                }
-            } else {
-                AndroidView(modifier=Modifier.fillMaxSize(), factory={context ->
-                    WebView(context).apply {
-                        contentDescription="Varış noktası haritası · "+target.name
-                        settings.apply {
-                            allowFileAccess=false
-                            allowContentAccess=false
-                            setGeolocationEnabled(false)
-                            mixedContentMode=WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                            javaScriptEnabled=true // Required by the fixed, HTTPS-only OSM embed.
-                            userAgentString += " MoveFor/1.0 (dev.binarybrains.rota)"
-                        }
-                        webViewClient=object: WebViewClient() {
-                            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                                val uri=request.url
-                                if(request.isForMainFrame && uri.scheme=="https" &&
-                                    uri.host in setOf("www.openstreetmap.org","openstreetmap.org","osm.org")) {
-                                    try { context.startActivity(Intent(Intent.ACTION_VIEW,uri)) }
-                                    catch (_: android.content.ActivityNotFoundException) { error=true }
-                                }
-                                return true
-                            }
-                            override fun onPageFinished(view: WebView, url: String) { loading=false }
-                            override fun onReceivedError(view: WebView, request: WebResourceRequest, detail: WebResourceError) {
-                                if(request.isForMainFrame || request.url.host=="tile.openstreetmap.org") error=true
-                            }
-                            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
-                                if(request.isForMainFrame || request.url.host=="tile.openstreetmap.org") error=true
-                            }
-                        }
-                        loadUrl(target.embed)
-                    }
-                },onRelease={it.stopLoading();it.destroy()},update={})
-                if(loading) CircularProgressIndicator(Modifier.size(28.dp))
-            }
-        }
+private fun Context.openLink(uri: Uri, fallback: String? = null) {
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, uri))
+    } catch (_: ActivityNotFoundException) {
+        if (fallback != null) openLink(fallback.toUri())
+        else Toast.makeText(this, "Bağlantıyı açacak uygulama bulunamadı.", Toast.LENGTH_SHORT).show()
     }
 }
 
-@Composable internal fun TargetPanel(gate: PermissionGate,target: Destination, paused: Boolean) {
-    val ctx=LocalContext.current
-    if(showMap(gate.granted,gate.foreground)) Panel {
-        Row(full,verticalAlignment=Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Note("Varış noktası")
-                Title(target.name)
-            }
-            TextButton({
-                val uri=("geo:${target.lat},${target.lon}?q=${target.lat},${target.lon}("+Uri.encode(target.name)+")").toUri()
-                try { ctx.startActivity(Intent(Intent.ACTION_VIEW,uri)) }
-                catch (_: android.content.ActivityNotFoundException) {
-                    try { ctx.startActivity(Intent(Intent.ACTION_VIEW,target.embed.toUri())) }
-                    catch (_: android.content.ActivityNotFoundException) { /* Embedded preview remains available. */ }
-                }
-            }) { Text("Haritada aç ↗") }
-        }
+@Composable internal fun MapPreview(target: Destination) {
+    val ctx = LocalContext.current
+    Image(
+        painterResource(target.mapResource),
+        "Varış noktası haritası · ${target.name}",
+        full.aspectRatio(1200f / 680f).clip(Round)
+    )
+    Row(full, verticalAlignment = Alignment.CenterVertically) {
+        TextButton(
+            onClick = { ctx.openLink("https://www.openstreetmap.org/copyright".toUri()) },
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(0.dp)
+        ) { Text("© OpenStreetMap katkıcıları", style = MaterialTheme.typography.labelSmall, color = Grey) }
+        TextButton({
+            val point = "${target.lat},${target.lon}"
+            ctx.openLink("geo:$point?q=$point(${Uri.encode(target.name)})".toUri(), target.url)
+        }) { Text("Haritada aç ↗") }
+    }
+}
+
+@Composable internal fun TargetPanel(gate: PermissionGate, target: Destination, paused: Boolean) {
+    val ctx = LocalContext.current
+    Panel {
+        Note("Varış noktası")
+        Title(target.name)
         MapPreview(target)
-        if(!paused) Distance(target)
-    } else if(gate.foreground) {
-        Panel {
-            Title(target.name)
-            Note("Konum izni kapalı. Yaklaşık konumun yalnızca uzaklığı hesaplamak için kullanılır. Harita açılırsa OpenStreetMap seçilen hedefi alır.")
-            Action("Haritayı göster",false) { gate.request() }
-            TextButton({ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.fromParts("package",ctx.packageName,null)))}) { Text("İzin ayarlarını aç") }
+        if (showDistance(gate.granted, gate.foreground, paused)) Distance(target)
+        else if (!gate.granted && gate.foreground && !paused) {
+            Note("Hedefe uzaklığını görmek için yaklaşık konum izni verebilirsin.")
+            Action("Uzaklığı hesapla", false) { gate.request() }
+            TextButton({
+                ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", ctx.packageName, null)))
+            }) { Text("İzin ayarlarını aç") }
         }
     }
 }

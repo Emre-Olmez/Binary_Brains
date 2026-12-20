@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.sp
                 Note("Haritada görmek istediğin örnek hedefi seç.")
                 Pick(destinations.map{it.name},choice){choice=it}
             } else Note(fixed.name+" · Burdur Gölü")
-            Note("Yaklaşık konumun hedefe uzaklığı hesaplamak için kullanılır ve saklanmaz. OpenStreetMap yalnızca seçilen hedefi alır. Harita isteğe bağlıdır.")
+            MapPreview(fixed ?: destinations[choice])
             Action("Başlat") {
                 if(s.start(sport,source,if(sport==3) 5000 else s.sample)) start(choice)
             }
