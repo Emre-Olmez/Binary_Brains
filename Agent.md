@@ -164,7 +164,7 @@ Henüz kayıt yok.
 ### C · Saat
 
 <!-- sync:C -->
-Henüz kayıt yok.
+- [P0-C](docs/changes/P0-C/001.md) · **sürüyor** — Uygunluk için apps/watch/README.md içinde üretici bilgisi ile gerçek gözlem ayrıldı. Fiziksel izinler doğrulanana kadar demo kullanılır.
 <!-- /sync:C -->
 
 ### X · Entegrasyon

@@ -177,7 +177,7 @@ Henüz kayıt yok.
 ### C · Saat
 
 <!-- sync:C -->
-Henüz kayıt yok.
+- [P0-C](docs/changes/P0-C/001.md) · **sürüyor** — FR-01 ve AC-15 için WATCH 5 referans profili koşullu. Cihaz ve imza doğrulaması bekleniyor.
 <!-- /sync:C -->
 
 ### X · Entegrasyon

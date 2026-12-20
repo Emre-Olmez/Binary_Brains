@@ -144,7 +144,7 @@ Her fazın ilk üç görevi paraleldir. **Hedef ve işlem** sütunundaki yollar 
 | P0-B.02 | [ ] | İlk kilitler üretildikten sonra `dotnet restore --locked-mode`, `dotnet package list --include-transitive --no-restore` ve `dotnet build --no-restore`. `SHOW server_version` ile test sunucusunu doğrula. | İlk göç boş veritabanına ayrı yetkiyle uygulanır. `bb_app` rolüne şema oluşturma izni verilmez. İkinci çalıştırma aynı örnekleri çoğaltmaz. Şema hatası varsa API hazır görünmez. |
 | P0-B.03 | [ ] | `contracts/http/` örnekleri, katılımcı, düzenleyici, tek şirket ve iki STK. `dotnet test --no-build` | Başarı ve hata gövdeleri şemaya uyar. Eksik oturum ile başka kurumun kaydına erişim ayrılır. Yetkisiz istek veri değiştirmez. |
 | P0-B.04 | [ ] | `backend/` içinde izinli olayları ağ geçidine ilet. `tests/api/` içinde log servisi kapalıyken yetki hatası ve başarılı isteği tekrarla. | İzinli bir olay aramayla bulunur. Log kesintisi API sonucunu değiştirmez. Ham istek, yanıt, kimlik ve sağlık alanları taşınmaz. |
-| P0-C.01 | [ ] | `apps/watch/` içinde model, OS, SDK, imza uygunluğu, izinler, sensör ve çift yönlü mesaj tablosu | Her satırda üretici kaynağı veya gözlem ve `doğrulandı`, `desteklenmiyor` ya da `bilinmiyor` sonucu var. Koşullu profil kararı gösterilir. |
+| P0-C.01 | [x] | `apps/watch/` içinde model, OS, SDK, imza uygunluğu, izinler, sensör ve çift yönlü mesaj tablosu | Her satırda üretici kaynağı veya gözlem ve `doğrulandı`, `desteklenmiyor` ya da `bilinmiyor` sonucu var. Koşullu profil kararı gösterilir. |
 | P0-C.02 | [ ] | `contracts/watch/` altında kayıt ve ACK örnekleri. `tools/watch-sim/` içinde `python --version`, `python -m pip show jsonschema`, `Draft202012Validator.check_schema` ve `validate` | Şemalar ve örnekler geçer. Eksik revizyon, yanlış birim ve ters zaman aralığı reddedilir. |
 | P0-C.03 | [ ] | `tools/watch-sim/` ve `tests/watch/` içinde aynı özeti gönder, ilk ACK'yi düşür, yeniden başlat. | Kayıt aynı oturum ve revizyonla gider. Doğru ACK yeniden gönderimi durdurur. Sahte ölçüm gerçek sağlık deposuna yazılmaz. |
 | P0-X.05 | [ ] | `tests/e2e/P0/` içinde [ortak senaryoyu](#ortak-senaryo) ve yalnız test verisini yeniden kurma yöntemini kaydet. | İki şema aynı süre, mesafe, UTC aralığı ve kaynağı ifade eder. Simülatör iki kez gönderir, telefon bir kez saklar. |
@@ -314,7 +314,7 @@ Henüz kayıt yok.
 ### C · Saat
 
 <!-- sync:C -->
-Henüz kayıt yok.
+- [P0-C](docs/changes/P0-C/001.md) · **sürüyor** — P0-C.01 saat uygunluk tablosu hazır. P0-C.02 sözleşme, P0-C.03 simülatör sırada.
 <!-- /sync:C -->
 
 ### X · Entegrasyon
