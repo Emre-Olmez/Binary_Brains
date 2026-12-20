@@ -146,5 +146,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-Henüz kayıt yok.
+- [P0-X](docs/changes/P0-X/001.md) · **planlandı** — Dal ve PR kuralları, SOLID, Clean Code, RFC kontrolleri ve değişiklik kaydından belge üretimi eklendi.
 <!-- /sync:X -->
