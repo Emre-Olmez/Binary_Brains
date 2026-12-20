@@ -158,7 +158,7 @@ Henüz kayıt yok.
 ### B · Backend
 
 <!-- sync:B -->
-- [P0-B](docs/changes/P0-B/001.md) · **sürüyor** — API yetkiyi yalnız sunucu kataloğundan okur. Göçte ayrı rol kullanılır. HTTP v1 sözleşmesi ve rol örnekleri contracts/http içinde.
+- [P0-B](docs/changes/P0-B/001.md) · **tamamlandı** — Göç yetkisi uygulamadan ayrıldı. Yetki katalogdan okunur. API, ağ geçidine yalnız olay türü, servis, rastgele iz kimliği, seviye ve sonuç iletir.
 <!-- /sync:B -->
 
 ### C · Saat

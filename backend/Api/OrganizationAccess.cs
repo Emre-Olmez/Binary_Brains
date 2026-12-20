@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 public static class OrganizationAccess
 {
-    public static async Task<IResult> Get(string id, HttpContext context, Catalog catalog,
+    public static async Task<IResult> Get(string id, HttpContext context, Catalog catalog, AuthorizationEvents events,
         CancellationToken cancellation)
     {
         var trace = ActivityTraceId.CreateRandom().ToHexString();
@@ -17,16 +17,21 @@ public static class OrganizationAccess
             : null;
         if (account == null)
         {
+            events.Report(trace, false);
             headers.WWWAuthenticate = "Demo";
             return Problem(401, "Unauthorized");
         }
 
         // Do not reveal whether another organization exists.
         if (account.OrganizationId != id || account.Role is not ("company" or "ngo"))
+        {
+            events.Report(trace, false);
             return Problem(403, "Forbidden");
+        }
 
         var organization = await catalog.Organizations.AsNoTracking()
             .SingleAsync(o => o.Id == id && o.Kind == account.Role, cancellation);
+        events.Report(trace, true);
         return Results.Ok(organization);
     }
 

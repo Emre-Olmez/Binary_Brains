@@ -10,6 +10,8 @@ if (args is ["--migrate"])
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
 builder.Services.AddScoped(_ => Catalog.Open(Database.ConnectionString()));
+builder.Services.AddSingleton<AuthorizationEvents>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<AuthorizationEvents>());
 var app = builder.Build();
 app.MapGet("/health/live", () => Results.Ok());
 app.MapGet("/health/ready", async (Catalog catalog, CancellationToken cancellation) =>

@@ -39,7 +39,7 @@ services:
     <<: *api-image
     profiles: [tools]
     command: ["dotnet", "test", "-c", "Release", "--no-build"]
-    networks: [data, events]
+    networks: [data, events, ui]
     volumes:
       - app-secret:/run/app-secret:ro
       - ./contracts/http:/contracts:ro
