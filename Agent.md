@@ -165,6 +165,7 @@ Henüz kayıt yok.
 
 <!-- sync:C -->
 - [P0-C](docs/changes/P0-C/001.md) · **tamamlandı** — contracts/watch/ v1 şemaları ve tools/watch-sim/ altında ağsız Docker simülatörü var. Tek demo hesabına ait SQLite birimi aynı oturumu yeniden başlatmada korur. Eski ACK yeni revizyonu silemez.
+- [P1-C](docs/changes/P1-C/001.md) · **sürüyor** — Simülatörün saati ve sensörü yok. Zamanı çağıran tam saniyeli UTC ile verir. Aynı anda tek oturum kaydedilir, biten oturum kapanır ve kimliği yeniden kullanılmaz. Bitiş özeti v1 ile doğrulanıp kuyruğa aynı işlemde yazılır.
 <!-- /sync:C -->
 
 ### X · Entegrasyon

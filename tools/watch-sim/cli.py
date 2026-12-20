@@ -8,6 +8,7 @@ import unittest
 
 import contract
 import outbox
+import session
 
 
 def read_input(kind, path):
@@ -31,6 +32,16 @@ def main():
     commands.add_parser("ack").add_argument("path")
     for name in ("send", "status", "test"):
         commands.add_parser(name)
+    # Session values stay strings here so every rejection uses the single error path.
+    begin = commands.add_parser("start")
+    begin.add_argument("session")
+    for option in ("--sport", "--event", "--ngo", "--at"):
+        begin.add_argument(option, required=True)
+    for name in ("pause", "resume"):
+        commands.add_parser(name).add_argument("--at", required=True)
+    end = commands.add_parser("finish")
+    end.add_argument("--distance-meters", required=True)
+    end.add_argument("--at", required=True)
     args = parser.parse_args()
     if args.command == "test":
         tests = unittest.defaultTestLoader.discover("tests/watch")
@@ -46,6 +57,13 @@ def main():
                 print(body)
         elif args.command == "status":
             print(json.dumps(outbox.transact(args.db, outbox.status)))
+        elif args.command == "start":
+            outbox.transact(args.db, session.start, args.session, args.sport,
+                            args.event, args.ngo, args.at)
+        elif args.command in ("pause", "resume"):
+            outbox.transact(args.db, getattr(session, args.command), args.at)
+        elif args.command == "finish":
+            outbox.transact(args.db, session.finish, args.distance_meters, args.at)
     except (OSError, ValueError, RecursionError, sqlite3.Error):
         print("Simulator input or storage error", file=sys.stderr)
         return 1
