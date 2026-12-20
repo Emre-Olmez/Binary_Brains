@@ -14,6 +14,15 @@ android {
         versionCode = 1
         versionName = "0.1.0"
     }
+    buildTypes {
+        create("demo") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".rota"
+            matchingFallbacks += "debug"
+        }
+    }
+    // Run demo client tests with the project's locked Robolectric debug runtime.
+    sourceSets["testDebug"].kotlin.directories.addAll(listOf("src/demo/java", "../../../tests/android/rota"))
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -28,7 +37,7 @@ android {
 dependencyLocking { lockMode.set(LockMode.STRICT) }
 
 configurations.matching {
-    it.name in setOf("debugRuntimeClasspath", "debugUnitTestRuntimeClasspath", "releaseRuntimeClasspath")
+    it.name in setOf("demoRuntimeClasspath", "debugRuntimeClasspath", "debugUnitTestRuntimeClasspath", "releaseRuntimeClasspath")
 }.configureEach {
     resolutionStrategy.activateDependencyLocking()
 }
