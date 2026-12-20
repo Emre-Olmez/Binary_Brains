@@ -137,8 +137,8 @@ Her fazın ilk üç görevi paraleldir. **Hedef ve işlem** sütunundaki yollar 
 
 | Adım | Bitti | Hedef ve işlem | Bitiş ölçütü |
 | --- | --- | --- | --- |
-| P0-A.01 | [ ] | `apps/android/` altında Wrapper, sürüm kataloğu, kilitler ve uygulama modülü. `./gradlew --version`, `./gradlew buildEnvironment :app:buildEnvironment` ve `./gradlew :app:dependencies --configuration debugRuntimeClasspath` | JVM, Gradle, eklentiler ve AndroidX tabloya uyar. Projenin Kotlin sürümü eklenti raporundan okunur. |
-| P0-A.02 | [ ] | `apps/android/` içinde Room kuyruğu, sahte saat ve HTTP kaynakları. `tests/android/` içinde kalıcı yazımdan önce çökme, yeniden başlatma ve kayıp ACK | Yazım bitmeden ACK yok. Aynı hesap, oturum ve revizyon için tek bekleyen satır kalır. Yeni revizyon eski ACK ile kaybolmaz. |
+| P0-A.01 | [x] | `apps/android/` altında Wrapper, sürüm kataloğu, kilitler ve uygulama modülü. `./gradlew --version`, `./gradlew buildEnvironment :app:buildEnvironment` ve `./gradlew :app:dependencies --configuration debugRuntimeClasspath` | JVM, Gradle, eklentiler ve AndroidX tabloya uyar. Projenin Kotlin sürümü eklenti raporundan okunur. |
+| P0-A.02 | [x] | `apps/android/` içinde Room kuyruğu, sahte saat ve HTTP kaynakları. `tests/android/` içinde kalıcı yazımdan önce çökme, yeniden başlatma ve kayıp ACK | Yazım bitmeden ACK yok. Aynı hesap, oturum ve revizyon için tek bekleyen satır kalır. Yeni revizyon eski ACK ile kaybolmaz. |
 | P0-A.03 | [ ] | `./gradlew :app:checkDebugAarMetadata :app:assembleDebug :app:lintDebug :app:testDebugUnitTest`. En düşük ve hedef API'de sunucu bağlantısını kesip tekrarla. | Derleme, Lint ve birim testleri geçer. Bekleyen kayıt uygulama kapanıp açılınca korunur. Derleme ile cihaz sonuçları ayrı raporlanır. |
 | P0-B.01 | [x] | `backend/` çözümü, `tests/api/` projeleri ve `infra/api/` başlangıç ayarları. `dotnet --version`, `dotnet --list-runtimes`, `dotnet tool restore`, `dotnet ef --version` | Sürümler matrise uyar. Uygulama Docker ağı üzerinden `db` servisine ulaşır. Erişim bilgisi depoya ve loga yazılmaz. |
 | P0-B.02 | [x] | İlk kilitler üretildikten sonra `dotnet restore --locked-mode`, `dotnet package list --include-transitive --no-restore` ve `dotnet build --no-restore`. `SHOW server_version` ile test sunucusunu doğrula. | İlk göç boş veritabanına ayrı yetkiyle uygulanır. `bb_app` rolüne şema oluşturma izni verilmez. İkinci çalıştırma aynı örnekleri çoğaltmaz. Şema hatası varsa API hazır görünmez. |
@@ -149,6 +149,13 @@ Her fazın ilk üç görevi paraleldir. **Hedef ve işlem** sütunundaki yollar 
 | P0-C.03 | [x] | `tools/watch-sim/` ve `tests/watch/` içinde aynı özeti gönder, ilk ACK'yi düşür, yeniden başlat. | Kayıt aynı oturum ve revizyonla gider. Doğru ACK yeniden gönderimi durdurur. Sahte ölçüm gerçek sağlık deposuna yazılmaz. |
 | P0-X.05 | [ ] | `tests/e2e/P0/` içinde [ortak senaryoyu](#ortak-senaryo) ve yalnız test verisini yeniden kurma yöntemini kaydet. | İki şema aynı süre, mesafe, UTC aralığı ve kaynağı ifade eder. Simülatör iki kez gönderir, telefon bir kez saklar. |
 | P0-X.06 | [x] | Boş deneme ortamında kurulum, şema, erişim ve log testlerini birleştir. | Temiz kurulum tekrarlanır. API'den gelen güvenli olay ile altyapı deneme olayı ayrı kanıtlanır. |
+
+**Bekleyen indirme · P0-A.03** — 20 Aralık 2026'da internet yavaş olduğu için emülatör indirmeleri ürün sahibinin kararıyla ertelendi. Bağlantı düzelince buradan devam edilir. Derleme, Lint ve birim testleri geçti. Cihaz provası `denenmedi`.
+
+1. Bağlantı düzelince emülatör (334 MB), Android 7 / API 24 (400 MB) ve Android 17 / API 37 (866 MB) paketlerini indir. Toplam yaklaşık 1,6 GB.
+2. Prova taslağı `bb-p0-a` çalışma dizininde `tests/android/device/` altındadır. Çalıştırılmadığı için commit'lenmedi. Dizini silme.
+3. Docker Desktop yeniden başladıysa makine sahibinin onayıyla KVM modülünü yeniden yükle. Komut taslağın `README.md` dosyasında.
+4. API 24 ve API 37 provasını sırayla çalıştır. İkisi de geçerse P0-A.03'ü ve P0-A'yı kapat, ardından P0-X faz provasını tekrarla.
 
 **Kapanış** — Yeniden başlatma sonrasında tek bekleyen kayıt, gerçek PostgreSQL üzerinde kurum ayrımı ve uygulamadan sorgulanabilen güvenli olay birlikte gösterilirse P1 açılır. Birim farkı, kayıp kayıt veya veri sızıntısı varsa ilgili sözleşmeye dön, bozuk örneği regresyon testine ekle ve P0-X'i yeniden çalıştır.
 
@@ -302,7 +309,7 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 ### A · Android
 
 <!-- sync:A -->
-Henüz kayıt yok.
+- [P0-A](docs/changes/P0-A/001.md) · **sürüyor** — P0-A.01 ve P0-A.02 tamamlandı. P0-A.03 için derleme, Lint ve birim testleri geçti. Emülatör provası yavaş internet nedeniyle ertelendi, sonraki adım roadmap'teki bekleyen indirme notunda.
 <!-- /sync:A -->
 
 ### B · Backend

@@ -1,0 +1,24 @@
+[versions]
+agp = "9.2.1"
+kotlin = "2.4.21"
+ksp = "2.3.16"
+room = "2.8.5"
+lifecycle = "2.11.1"
+
+[plugins]
+application = { id = "com.android.application", version.ref = "agp" }
+compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+
+[libraries]
+bom = { module = "androidx.compose:compose-bom", version = "2026.09.00" }
+activity = { module = "androidx.activity:activity-compose", version = "1.13.1" }
+material = { module = "androidx.compose.material3:material3" }
+ui = { module = "androidx.compose.ui:ui" }
+lifecycle = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+room = { module = "androidx.room:room-runtime", version.ref = "room" }
+compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+work = { module = "androidx.work:work-runtime", version = "2.12.0" }
+junit = { module = "junit:junit", version = "4.13.2" }
+robolectric = { module = "org.robolectric:robolectric", version = "4.18.1" }
