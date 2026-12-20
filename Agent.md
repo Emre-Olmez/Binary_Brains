@@ -154,7 +154,7 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 <!-- sync:A -->
 - [P0-A](docs/changes/P0-A/001.md) · **sürüyor** — Android araçları Docker içinde çalışır. Bağımlılık kilidi zorunludur. Sahte sunucu uygulama içindedir ve her açılışta bağlantısı kapalıdır. WorkManager ile arka plan gönderimi gerçek API ile P1-A'ya kaldı.
 - [P1-A](docs/changes/P1-A/002.md) · **sürüyor** — Rota, Compose ve bellekteki sentetik verilerle çalışır. İnternet izni ve USB tüneli gerekmez. Web oturumu bağımsızdır. P0 debug uygulaması ayrıdır.
-- [P2-A](docs/changes/P2-A/004.md) · **sürüyor** — Harita kaynakları OSM verilerinden çizildi. WebView ve doğrudan ağ izni kaldırıldı. Konum yalnız izinli ve çalışan ön plan oturumunda okunur.
+- [P2-A](docs/changes/P2-A/005.md) · **sürüyor** — Fiziksel aktivite izni ve açık kullanıcı seçimiyle adım sayacı çalışır. Profil değişiminde durur. Günlük toplamlar uygulamaya özel alanda kalır. Örnek oturumlar gerçek toplama karışmaz.
 <!-- /sync:A -->
 
 ### B · Backend

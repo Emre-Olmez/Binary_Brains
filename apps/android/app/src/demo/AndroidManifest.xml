@@ -1,8 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+    <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
     <application android:label="MoveFor" android:icon="@mipmap/movefor" android:usesCleartextTraffic="false"
         tools:replace="android:label">
+        <service android:name=".rota.StepService" android:exported="false"
+            android:foregroundServiceType="health" />
         <activity android:name=".MainActivity" tools:node="remove" />
         <activity android:name=".rota.RotaActivity" android:exported="true"
             android:windowSoftInputMode="adjustResize">

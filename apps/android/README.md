@@ -24,7 +24,7 @@ Yalnız demo hesabı ve yerel örnekler vardır. P0'da gerçek oturum, ücret, �
 
 ## MoveFor · katılımcı demosu
 
-`demo` ayrı bir Jetpack Compose uygulamasıdır. Paket adı `dev.binarybrains.rota`. Normal `debug` derlemesi P0 kuyruk provasını açar. MoveFor yalnızca örnek verileri uygulamaya özel yerel dosyada saklar. İlk açılışta Ayşe hesabında 20 serbest puan vardır. Örnek başlık ve buluşma noktası kullan. Web paneli ile veri paylaşılmaz. Uygulama kimliği yerinde güncelleme için korunur. Aktivite ve puan simülasyonu çevrimdışı çalışır. Hazır hedeflerin haritaları APK içinde gelir.
+`demo` ayrı bir Jetpack Compose uygulamasıdır. Paket adı `dev.binarybrains.rota`. Normal `debug` derlemesi P0 kuyruk provasını açar. MoveFor örnek verileri ve isteğe bağlı günlük adım toplamlarını uygulamaya özel yerel alanda ayrı saklar. İlk açılışta Ayşe hesabında 20 serbest puan vardır. Örnek başlık ve buluşma noktası kullan. Web paneli ile veri paylaşılmaz. Uygulama kimliği yerinde güncelleme için korunur. Aktivite ve puan simülasyonu çevrimdışı çalışır. Hazır hedeflerin haritaları APK içinde gelir.
 
 Depo kökünde PowerShell ile çalıştır. Geliştirme imzası yerel Docker biriminde kalır. Kurulum için önceden hazır ADB kullanılır.
 
@@ -47,14 +47,20 @@ Harita verisi © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/co
 
 [Çendik kıyısı](https://webdosya.csb.gov.tr/v2/ced/2026/10/Burdur_icdr2025-20261020113512.pdf#page=36), [Burdur Müzesi](https://www.haritamap.com/yer/burdur-muzesi-merkez) ve [Salda Gölü Tabiat Parkı](https://kampalanlar.com/alan/salda-golu-tabiat-parki/) örnek konumlardır. Serbest metin olarak yazılan buluşma yerleri dış servise gönderilmez. Eşleşen hazır hedef yoksa başlatmadan önce harita hedefini ayrıca seç.
 
+## Günlük ve haftalık adımlar
+
+Bugün ekranında **Adım takibini aç** düğmesine dokun. Android 10 ve üzerinde fiziksel aktivite izni gerekir. İlk sensör okuması başlangıç değeridir. Takip açıkken ekran kapalı olsa da yeni adımlar sayılır. Profil değişince, senaryo yenilenince veya takip kapatılınca ölçüm durur. Telefon yeniden başlatılırsa ya da sistem servisi sonlandırırsa takibi yeniden aç.
+
+Yerel günün hedefi 10.000 adımdır. Pazartesi başlayan haftada 70.000 adım hedeflenir. Hedef üstü adımlar haftalık toplama dahildir. Etkinlikler ve simüle edilen aktiviteler gerçek toplamları değiştirmez. Sensörün kendisi puan kazandırmaz. Adım sayacı bulunmuyorsa **Aktivite başlat → Adım** ile 5.000 adımlık örnek oturumu bitir. Örnek gün ve hafta ayrı etiketlenir.
+
 ## Statik MVP provası
 
-1. Etkinlikler sekmesinden Burdur Gölü koşusuna katıl. Günlük hedef ve seri donar. İlerlemeyi gör ekranında aktivite başlat, Huawei Watch 5 simülasyonunu seç, başlat, duraklat, sürdür ve bitir. Örnekteki 3 km, 30 ayrılmış puan üretir. Serbest 20 puan korunur.
+1. Etkinlikler sekmesinden Burdur Gölü koşusuna katıl. Bugün ekranında günlük ve haftalık hedefler ilerlemeye devam eder. İlerlemeyi gör ekranında aktivite başlat, Huawei Watch 5 simülasyonunu seç, başlat, duraklat, sürdür ve bitir. Örnekteki 3 km, 30 ayrılmış puan üretir. Serbest 20 puan korunur.
 2. Puanlarım üzerinden Yeşil Adım için 30 puanı incele ve onayla. İsteğe bağlı serbest puan kutusunu seçmedikçe diğer bakiye değişmez. Geçmişte durum ve kaynak ayrı görünür.
 3. Hesap ve ayarlar menüsünden Kurum rollerini dene ekranına gir. Şirket rolünde dönemi kapat. Dernek rolünde eksik eşleşme bildir, tamamını doğrula ve yayımla. Bildirimde 30 puan katkı ve 1.000 puan toplam görünür. Mert bu gönderiyi göremez.
 4. Hesap ve ayarlar menüsünde bağlantı simülasyonunu kapat, yeni bir aktivite bitir. Bekleyen kaydı uygulamayı yeniden açtıktan sonra aynı hesapla eşitle. Tekrar ve inceleme düğmeleri son aktivite üzerinde ikinci kaynak gelişini canlandırır. Hesap değişimi ve senaryo değişimi ayrıdır. Yeni senaryo yüklemek onayla tüm yerel denemeyi sıfırlar.
 5. Kişisel veya topluluk etkinliği oluştur. Yerinde etkinlik için buluşma noktası gerekir. Günlük hedefte elle giriş yoktur. Etkinlikte Aktivite başlat içindeki Elle beyan kaynağı AC-05, AC-06 ve AC-11 içindir.
-6. Hesap ve ayarlar menüsünden günü ilerlet, örnek ölçümü değiştir veya takip ve araştırmayı birbirinden bağımsız ayarla. Günlük hedef 50 ve üst sınır 100 puandır. Cihaz ölçümü ve gün ilerlemesi statik örneklerdir.
+6. Hesap ve ayarlar menüsünden günü ilerlet, örnek ölçümü değiştir veya takip ve araştırmayı birbirinden bağımsız ayarla. Bireysel oturumların günlük üst sınırı 100 puandır. Örnek takvimi ilerletmek telefon sayacını etkilemez.
 
 Mobil arayüzde kurum adımları dahil tüm katkılar puanla gösterilir. PRD’deki parasal dönem karşılığı web kurum ekranlarına aittir. Üretim kimlik doğrulaması, gerçek saat, sunucu eşitlemesi, iki cihazlı yarış ve transfer kapsam dışıdır.
 

@@ -144,7 +144,7 @@ internal val gap = Arrangement.spacedBy(12.dp)
     Panel {
         val w=r.w
         Title(sports[w.sport]+"  ·  "+if(w.sport==3) "${w.distance} adım" else km(w.distance)+" km")
-        Note(sources[w.source]+" · "+whenDay(w.day)+" · "+(w.route?.let { s.routes[it].title } ?: "Günlük hedef"))
+        Note((if(w.source==2) "" else "Örnek · ")+sources[w.source]+" · "+whenDay(w.day)+" · "+(w.route?.let { s.routes[it].title } ?: "Bireysel aktivite"))
         if(w.route!=null) Note("Hedefe sayılan "+km(r.counted)+" km")
         Text((if(r.pending) "Bekleyen " else "+ ")+pts(r.units),color=Green,fontWeight=Bold,fontSize=21.sp)
         if(r.pending) Note("Cihazda saklandı. Eşitlenince puanlarına eklenecek.")
@@ -156,6 +156,7 @@ internal val gap = Arrangement.spacedBy(12.dp)
 
 @Composable internal fun Rota(model: LocalDemo) {
     val s=model.state
+    val context=LocalContext.current
     val gate=rememberPermissionGate()
     // Remember the public preset only, so restoring a workout never substitutes a different target.
     val preferences=LocalContext.current.getSharedPreferences("movefor-map",android.content.Context.MODE_PRIVATE)
@@ -232,9 +233,11 @@ internal val gap = Arrangement.spacedBy(12.dp)
                 when(screen) {
                     "profile" -> {
                         Title("Hesap ve ayarlar",true)
-                        Note(whenDay(s.day)+" · Yalnızca örnek kayıtlar. Gerçek sensör verisi kullanılmaz.")
+                        Note(whenDay(s.day)+" · Örnek takvim. Telefon adımları gerçek tarihe göre ayrı tutulur.")
                         Panel {
-                            Pick(roles.take(2),s.user) { s.user=it; go(if(s.session()!=null) "run" else "",0); refresh() }
+                            Pick(roles.take(2),s.user) {
+                                if (s.user != it) StepService.end(context)
+                                s.user=it; go(if(s.session()!=null) "run" else "",0); refresh() }
                             SwitchRow("Bağlantı simülasyonu",s.online) { s.online=it; refresh() }
                             Action("Takip ve araştırma",false) { go("settings") }
                             Action("Bildirimler · $notices yeni",false) { go("inbox") }
@@ -260,8 +263,11 @@ internal val gap = Arrangement.spacedBy(12.dp)
                     "settings" -> {
                         Title("Tercihler",true)
                         Panel {
-                            SwitchRow("Aktivite takibi",s.tracking[s.user]) { s.tracking[s.user]=it; refresh() }
-                            Note("Telefon ve saat simülasyonlarını açar. Kapalıyken etkinliğe elle beyan ekleyebilirsin.")
+                            SwitchRow("Aktivite takibi",s.tracking[s.user]) {
+                                if (!it) StepService.end(context)
+                                s.tracking[s.user]=it; refresh()
+                            }
+                            Note("Kapatınca telefonun adım takibi ve cihaz simülasyonları durur. Kapalıyken etkinliğe elle beyan ekleyebilirsin.")
                             SwitchRow("Araştırma izni",s.research[s.user]) { s.research[s.user]=it; refresh() }
                             Note("Seçimin puanlarını etkilemez. Örnek raporda kişisel kayıtların kullanılmaz.")
                         }
@@ -356,23 +362,8 @@ internal val gap = Arrangement.spacedBy(12.dp)
                     else -> when(tab) {
                         0 -> {
                             Title("Merhaba ${roles[s.user]}",true)
-                            Panel(Pine) {
-                                Text(whenDay(s.day)+"    /    ${s.streak[s.user]} günlük seri",color=Lime)
-                                Text(if(active==null) "Günlük hedef" else "Günlük hedef ve seri dondu",color=Color.White)
-                                Text("${km(s.daily())} / 50 puan",fontWeight=Bold,fontSize=28.sp,color=Color.White)
-                                LinearProgressIndicator(progress={ (s.daily()/50000f).coerceAtMost(1f) },modifier=full.height(7.dp),
-                                    color=Lime,trackColor=Green)
-                                Text(when {
-                                    active!=null -> "Etkinlik bitince günlük hedefin yeniden açılır."
-                                    !s.tracking[s.user] -> "Takip kapalı. Günlük kazanım için cihaz gerekli."
-                                    s.daily()>=100000 -> "Günlük sınır doldu. Hareketlerin geçmişe eklenir."
-                                    else -> "Günlük üst sınır 100 puan"
-                                },fontSize=14.sp,color=Color.White)
-                            }
-                            if(active==null) {
-                                if(s.tracking[s.user]) Action("Aktivite başlat") {go("start")}
-                                else Action("Takip tercihleri"){go("settings")}
-                            }
+                            StepGoals(s) { go("settings") }
+                            if(active==null && s.tracking[s.user]) Action("Aktivite başlat") {go("start")}
                             val featured=active ?: s.routes.indices.firstOrNull { s.member(it)&&s.status(it)=="Planlandı" }
                                 ?: s.routes.indices.firstOrNull { s.visible(it)&&!s.member(it)&&s.status(it)=="Katılıma açık" }
                             if(featured!=null) {
@@ -472,12 +463,12 @@ internal val gap = Arrangement.spacedBy(12.dp)
         "cancel" -> "Etkinliği iptal et?"
         else -> "Oturumdan çık?"
     })},text={Text(when(dialog){
-        "reset" -> "Tüm yerel denemeler sıfırlanacak."
+        "reset" -> "Örnek kayıtlar sıfırlanacak. Adım takibi duracak, telefonun adım toplamları korunacak."
         "discard" -> "Bitirmediğin oturum kaydedilmeyecek."
         else -> "Kazanılan puanlar korunur. Bu işlem geri alınamaz."
     })},confirmButton={TextButton({
         when(dialog) {
-            "reset" -> {model.save(Demo().apply{fill(scene)});filter=0}
+            "reset" -> {StepService.end(context);model.save(Demo().apply{fill(scene)});filter=0}
             "leave" -> {s.leave(selected);refresh()}
             "cancel" -> {s.cancel(selected);refresh()}
             else -> {s.discard();refresh()}

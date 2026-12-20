@@ -31,13 +31,13 @@ Kullanıcı yürüyüş, koşu veya bisikletle puan biriktirir. Puanını seçti
 | FR-01 | **Karar.** Telefon ve Huawei saat deneyimi. Yürüyüş, koşu ve bisiklet. Başlat, duraklat, sürdür, bitir ve kaynağı belli özet. MoveFor, hazır hedef haritasını çevrimdışı gösterir. Yaklaşık uzaklık için konum izni isteğe bağlıdır. | AC-03, AC-07, AC-15 |
 | FR-02 | **Karar.** Günlük kişisel hedefe elle adım, mesafe veya aktivite girilemez. Arayüz giriş sunmaz, sunucu da reddeder. | AC-04, AC-11 |
 | FR-03 | **Karar.** Her kullanıcı kişisel veya topluluk etkinliği açabilir. İki türde de elle kaydedilen uygun hareket puan kazandırır. Katılım tek başına puan getirmez. | AC-01, AC-05, AC-06 |
-| FR-04 | **Karar.** Hedef kişi başına. Tamamlanmayan hedefte gerçekleşen mesafe korunur. Aktif etkinlik günlük hedefi durdurur. Bir hareket bir kez sayılır. | AC-02, AC-06–09 |
+| FR-04 | **Karar.** Hedef kişi başına. Tamamlanmayan hedefte gerçekleşen mesafe korunur. Günlük ve haftalık adım hedefleri etkinlikten bağımsızdır. Bir hareket yalnız bir kez puan kazandırır. | AC-02, AC-06–09 |
 | FR-05 | **Varsayım.** Tek aktif etkinlik. Yerinde tek oturum veya uzaktan birikimli hedef. Örnek 30 günde 100 km. İleri tarihli kayıt günlük hedefi durdurmaz. | AC-01, AC-02 |
 | FR-06 | **Karar.** Serbest puanlar herhangi bir anlaşmalı STK'ya, etkinlik puanları yalnızca etkinliğin STK'sına gider. Birikim ve bağış zamanı kullanıcının kontrolündedir. | AC-05, AC-09, AC-10 |
 | FR-07 | **Karar.** Şirket ödemeyi bildirir. STK tahsilatı doğrular. Teyit edilen tutar, dönem ve toplam puan katkı sahiplerine yayımlanır. | AC-12–14 |
 | FR-08 | **Varsayım.** Takip ve araştırma amacı ayrı seçimlerdir. Araştırma reddi puan hakkını etkilemez. Elle beyan, sensör ölçümü olarak raporlanmaz. | AC-11, AC-16 |
 | FR-09 | **Simülasyon.** Aynı parkurda 40 kurgusal katılımcı, izinli örnekler üzerinden medyan tempo ve tamamlama oranı. Gerçek kişi satırı, ham rota veya sağlık verisi dışarı çıkmaz. | AC-16 |
-| FR-10 | **Varsayım.** Bugün ekranında günlük hedef, seri ve aktif etkinlik görünür. Geçmişte puanın kaynağı, bekleyen bağış ve yayımlanan sonuç ayrılır. | AC-02, AC-13, AC-15 |
+| FR-10 | **Varsayım.** Bugün ekranında günlük 10.000 adım, pazartesiden pazara toplam 70.000 adım, seri ve aktif etkinlik ayrı görünür. Geçmişte puanın kaynağı, bekleyen bağış ve yayımlanan sonuç ayrılır. | AC-02, AC-13, AC-15 |
 | FR-11 | **Simülasyon.** Listeye tek örnek reklam kartı yerleştirilir. Aktivite, ödeme ve bağış onayı reklamsız kalır. | AC-16 |
 
 ### Etkinlik ve hareket
@@ -45,8 +45,8 @@ Kullanıcı yürüyüş, koşu veya bisikletle puan biriktirir. Puanını seçti
 Oluşturan kişi başlık, anlaşmalı STK, spor, kişi başı mesafe, başlangıç, bitiş ve katılım biçimini seçer. Yerinde etkinlikte buluşma noktası gerekir. İlk katılımdan sonra STK, hedef ve spor sabitlenir. Kişisel/topluluk katılımcı kapsamını, yerinde/uzaktan hareketin biçimini ifade eder.
 
 - Süre içinde ve katıldıktan sonra yapılan uygun spor sayılır. Elle kayıt etkinlik ekranında kaynağıyla gösterilir. Farklı spor geçmişte tutulabilir, aktif etkinlik boyunca serbest puan oluşturmaz.
-- Duraklatma etkinlikten ayrılma sayılmaz. Birikimli hedefte bir koşuyu bitirmek etkinliği bitirmez. Süre dolduğunda, kullanıcı ayrıldığında, etkinlik iptal edildiğinde veya hedef dolduğunda günlük hedef yeniden açılır.
-- Etkinlikte seri korunur. Dondurulan günler kendiliğinden seri kazandırmaz. Önceki hareketler geri dönük günlük puan üretmez.
+- Duraklatma etkinlikten ayrılma sayılmaz. Birikimli hedefte bir koşuyu bitirmek etkinliği bitirmez. Etkinliğe giriş ve çıkış adım hedeflerini değiştirmez.
+- Seri, yerel takvimde art arda 10.000 adıma ulaşılan günleri sayar. Fazla adımlar haftaya dahil edilir. Telefon sayacı izinle çalışır. Sensör yoksa örnek ölçümler açıkça etiketlenir ve gerçek toplamlara eklenmez.
 - Geç gelen saat kaydı, hareket zamanına göre işlenir. Aynı kişinin aynı koşusu iki kaynaktan gelirse tek aktivite altında tutulur. Belirsiz çakışmada ikinci kazanım incelemede görünür.
 
 ### Puan hesabı ve bakiye
@@ -56,7 +56,7 @@ Oluşturan kişi başlık, anlaşmalı STK, spor, kişi başı mesafe, başlang�
 | Yürüyüş veya koşu | 1 km → 10 puan |
 | Bisiklet | 1 km → 5 puan |
 | Yalnız bireysel adım ölçümü | 100 adım → 1 puan. Aynı sürede mesafeden tekrar kazanım yok |
-| Günlük hedef ve üst sınır | 50 ve 100 puan. Üst sınırdan sonra hareket geçmişi devam eder |
+| Bireysel puan üst sınırı | Günlük 100 puan. Adım hedeflerinin ilerlemesi ve hareket geçmişi devam eder. Arka plan sayacı ayrıca puan üretmez |
 | Etkinlik | Günlük sınıra girmez. Üst sınır kişi başına hedef mesafesidir |
 | Bağış oranı | Örnek sözleşmede 1 puan → 10 kuruş. Canlı oran sözleşmeye bağlıdır |
 
@@ -139,14 +139,14 @@ Aşağıdaki örnekler test şartıdır. Sonuçlar ilgili görev kaydında kanı
 | Kimlik | Girdi ve beklenen gözlem |
 | --- | --- |
 | AC-01 | İki katılımcı 5'er km koşar. İkisinin de kişisel ilerlemesi 5 km kalır. |
-| AC-02 | Yarın başlayacak kayıt bugün hedefi durdurmaz. Aktifken hedef ve seri donar. Birikimli hedefte tek koşudan sonra kalan mesafe korunur. |
+| AC-02 | Planlı ve aktif etkinlikler hedefleri ve seriyi durdurmaz. Günlük sayaç gece yarısında, haftalık sayaç pazartesi başında yenilenir. Birikimli hedefte tek koşudan sonra kalan mesafe korunur. |
 | AC-03 | Farklı günlerde 5 km yürüyüş ve koşu 50'şer, 5 km bisiklet 25 puan getirir. Konum reddi aktiviteyi ve puanı engellemez. İşaretli hedef izinsiz de görünür. Cihaz konumu saklanmaz. |
 | AC-04 | Günlük ekranda 5.000 adım yazma alanı yoktur. Elle giriş isteği reddedilir. Cihazın 5.000 adımı 50 puandır. |
 | AC-05 | Kişisel etkinlikte elle 3 km koşu, yalnız ilgili STK'ya bağlı 30 puan verir. Serbest bakiye sabit kalır. |
 | AC-06 | Topluluk etkinliğinde elle 3 km koşu 30 puandır. Aynı koşu saatten gelince toplam yine 30'dur. |
 | AC-07 | Telefon ve saat aynı 5 km'yi gönderir. Tekrarlar dahil toplam 50 puandır. |
 | AC-08 | 12 km bireysel koşu 100 puandır. 100 km hedefli etkinlikte 12 km koşu 120 puandır. |
-| AC-09 | A etkinliğinden 80 km'de çıkınca 800 puan A'da kalır. B bunları alamaz. Günlük hedef ve korunmuş seri geri gelir. |
+| AC-09 | A etkinliğinden 80 km'de çıkınca 800 puan A'da kalır. B bunları alamaz. Günlük ve haftalık toplamlar ile seri değişmez. |
 | AC-10 | Aynı bağışa iki kez basmak tek kayıt üretir. İki cihaz aynı bakiyeyi aşamaz. Yeniden başlatma bakiyeyi değiştirmez. |
 | AC-11 | Araştırma reddi puanı etkilemez. Cihaz yoksa günlük puan çıkmaz, iki etkinlik türünde de elle kayıt çalışır. |
 | AC-12 | Şirket 100 TL bildirir, STK 90 TL alırsa yayın engellenir. Doğru tutar teyit edilene kadar inceleme sürer. |
@@ -168,7 +168,7 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 <!-- sync:A -->
 - [P0-A](docs/changes/P0-A/001.md) · **sürüyor** — FR-01, FR-10, AC-07 ve AC-15 için Android kabuğu ve kalıcı kuyruk. Aynı özet tek kayıt kalır, kayıt kesinleşmeden ACK dönmez. P0 puan üretmez.
 - [P1-A](docs/changes/P1-A/002.md) · **sürüyor** — FR-01, FR-06, FR-10 ve AC-10 için katılımcı ana ekranı, keşif, etkinlik ayrıntısı, mesafe, bağış onayı ve geçmiş yerel örneklerle yenilendi.
-- [P2-A](docs/changes/P2-A/004.md) · **sürüyor** — FR-01 ve AC-03 için hedefler çevrimdışı işaretlenir. Yaklaşık uzaklık isteğe bağlıdır.
+- [P2-A](docs/changes/P2-A/005.md) · **sürüyor** — FR-04, FR-10 ve AC-02 için etkinlikten bağımsız günlük 10.000 ve pazartesi–pazar toplam 70.000 adım hedefleri ayrıldı. Sensör ayrıca puan üretmez.
 <!-- /sync:A -->
 
 ### B · Backend
