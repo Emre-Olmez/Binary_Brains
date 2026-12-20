@@ -133,5 +133,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/001.md) · **planlandı** — FR-01–FR-11 ve AC-01–AC-16 yazıldı. Uygulama kabul testleri henüz çalıştırılmadı.
+- [P0-X](docs/changes/P0-X/002.md) · **planlandı** — AC-01–AC-16 için geliştirme ve doğrulama rehberleri eklendi. Ürün davranışı değişmedi, kabul senaryoları çalıştırılmadı.
 <!-- /sync:X -->

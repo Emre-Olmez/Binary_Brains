@@ -125,5 +125,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/001.md) · **planlandı** — Beş faz ve üç paralel çalışma alanı tanımlandı. P0-X geçişi için P0-A, P0-B ve P0-C teslimleri bekleniyor.
+- [P0-X](docs/changes/P0-X/002.md) · **planlandı** — Altı yerel Codex becerisi hazır. P0-X geçişi hâlâ P0-A, P0-B ve P0-C teslimlerini bekliyor.
 <!-- /sync:X -->

@@ -146,5 +146,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/001.md) · **planlandı** — Dal ve PR kuralları, SOLID, Clean Code, RFC kontrolleri ve değişiklik kaydından belge üretimi eklendi.
+- [P0-X](docs/changes/P0-X/002.md) · **planlandı** — .agents/skills altında bb-android, bb-watch, bb-api, bb-ledger, bb-privacy ve bb-verify görev kapsamına göre kullanılabilir. ECC kaynakları sabit sürüme bağlıdır.
 <!-- /sync:X -->
