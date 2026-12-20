@@ -19,7 +19,7 @@ Bu dosya insan geliştiriciler ve kod ajanları için ortak çalışma kurallar�
 | --- | --- | --- |
 | `main` | Doğrulanmış sürümler | Yalnız sürüm ve acil düzeltme PR'ları |
 | `develop` | Ortak entegrasyon tabanı | Normal görevler buraya PR açar |
-| `codex/p1-a-feat-wallet` | Ajanın tek faz ve görev dalı | `develop` |
+| `codex/p1-a-feat-wallet`, `claude/p1-a-feat-wallet` | Ajanın tek faz ve görev dalı | `develop` |
 | `feat/p2-b-rewards`, `fix/p2-c-resend`, `docs/p2-x-contract` | İnsan geliştiricinin kısa görev dalı | `develop` |
 | `release/v0.1.0` | Yeşil develop üzerinden sürüm adayı | `main`, düzeltmeler ardından `develop` |
 | `hotfix/v0.1.1-receipt` | Üretim için main tabanlı acil düzeltme | `main` ve ardından `develop` |
@@ -52,6 +52,7 @@ git commit -m "feat(android): show restricted wallet balance [P1-A]"
 
 Örnekteki sıra numarasını gerçek kayıt yoluyla değiştir. Uygulama ve test dosyalarını da tek tek sahnele. Uzağa gönderme ve PR açma yetkisi varsa `git push -u origin HEAD` kullan. PR hedefi `develop`. Uzak işlem yetkisi yoksa yerel sonucu ve kalan adımı açıkça bildir.
 
+- Tamamlanan her adım veya bağımsız iş, testleri geçtiğinde ayrı commit olur. Adımlar `bb-github` becerisinde.
 - Commit biçimi `type(scope): kısa eylem [görev]`. Türler `feat`, `fix`, `test`, `docs`, `refactor`, `perf`, `build`, `ci`, `chore`, `revert`. Uyumsuz değişiklikte `!`, gerekçe ve geçiş adımı ekle. [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 - Doğrudan main veya develop üzerinde geliştirme, ortak geçmişi yeniden yazma, force push, körlemesine toplu sahneleme veya başkasının işini geri alma yok. Kişisel yayımlanmamış dal güncel develop üzerine rebase edilebilir. Paylaşılmış dala develop birleştirilir.
 - Görev PR'ı en az bir başka kişi tarafından incelenir. Ortak sözleşmede tüketici, ödeme ve yetkide bağımsız alan incelemesi gerekir. Kendini onaylama. Kontroller geçmeden birleştirme yapma.
@@ -169,5 +170,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/005.md) · **sürüyor** — docs sync görev işaretini son kayıttan üretir. docs check yalnız [ ] ve [x] kabul eder, kaydı olmayan görevin işaretli adımını reddeder. docs status her görev için done_steps ve next_step verir.
+- [P0-X](docs/changes/P0-X/006.md) · **sürüyor** — bb-github tamamlanan her adımı testleri geçince ayrı Conventional Commits commit'i yapar. Push, PR ve birleştirme ayrı yetkidir. Ajan dalı claude/ önekini de alır. bb-verify Docker docs check komutunu kullanır.
 <!-- /sync:X -->
