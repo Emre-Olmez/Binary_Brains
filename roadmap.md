@@ -329,4 +329,5 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 
 <!-- sync:X -->
 - [P0-X](docs/changes/P0-X/009.md) · **sürüyor** — P0-X.05 ve P0-X.06 tamam. P0-X'in kapanması P0-A.03 emülatör provasını bekliyor. İndirme yavaş internet nedeniyle ertelendi. Ardından faz provası birleşik sürümde tekrarlanır.
+- [P1-X](docs/changes/P1-X/001.md) · **sürüyor** — P1-X.01 için tests/e2e/P1/rota.md içinde statik arayüz provası eklendi. P0-X ve bütünleşik P1-X kabulü açık.
 <!-- /sync:X -->

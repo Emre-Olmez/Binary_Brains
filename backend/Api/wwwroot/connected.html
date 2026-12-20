@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F8F3">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>rota · Hareket et, iyiliğe dönüştür</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F8F3; --panel-bg: #E9EFE8; --card: #FFFFFF; --ink: #13261C; --muted: #50655A;
+    --line: #DDE6DD; --line-2: #E3EAE3; --brand: #1F7A4D; --brand-soft: #DCEFE2; --track: #E6ECE5;
+    --amber: #F2A93B; --amber-soft: #F3E7D2; --warn: #C26A00; --bad: #B3261E; --focus: #8FE3B0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  body.panel-mode { background: var(--panel-bg); }
+  button, input, select, textarea { font-family: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default !important; opacity: .45; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  .rise { animation: rise .35s ease both; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  /* Ortak parçalar */
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .logo small { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .demo-tag { font-size: 10px; font-weight: 800; letter-spacing: .08em; padding: 3px 8px; border-radius: 999px; background: var(--track); color: var(--muted); }
+  .seg { display: flex; flex-wrap: wrap; gap: 3px; padding: 3px; border-radius: 999px; background: #EEF3ED; }
+  .seg button { height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 16px; }
+  .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .08em; color: var(--brand); text-transform: uppercase; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .bar { height: 10px; border-radius: 99px; background: var(--track); overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--brand); border-radius: 99px; transition: width .4s; }
+  .bar.amber > i { background: var(--amber); }
+  .pill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--track); color: var(--muted); }
+  .pill.green { background: var(--brand-soft); color: var(--brand); }
+  .pill.amber { background: var(--amber-soft); color: #7A4B00; }
+  .pill.warn { background: #FBE9D2; color: var(--warn); }
+  .pill.bad { background: #F9DEDC; color: var(--bad); }
+  .btn { height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--brand); color: #fff; font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+  .btn.big { height: 54px; font-size: 15px; width: 100%; }
+  .btn.amber { background: var(--amber); color: var(--ink); }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
+  .btn.dark { background: var(--ink); color: #fff; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .field input, .field select, .field textarea, .inline input {
+    height: 48px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font-size: 15px; font-weight: 600; width: 100%; min-width: 0;
+  }
+  .field textarea { height: auto; min-height: 76px; padding: 12px 14px; resize: vertical; }
+  .inline { display: flex; gap: 8px; align-items: center; }
+  .inline input { flex: 1; }
+  .row-between { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .empty { font-size: 14px; font-weight: 600; color: var(--muted); padding: 10px 0; }
+  .toast { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); z-index: 50; max-width: min(520px, calc(100% - 28px)); background: var(--ink); color: #F2F7F3; border-radius: 16px; padding: 12px 16px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; box-shadow: 0 8px 30px rgba(19,38,28,.25); }
+  .toast.err { background: var(--bad); }
+  .toast[hidden] { display: none; }
+
+  /* Katılımcı · mobil uygulama */
+  .app { max-width: 440px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); }
+  @media (min-width: 520px) { .app { border-left: 1px solid var(--line-2); border-right: 1px solid var(--line-2); } }
+  .app-top { position: sticky; top: 0; z-index: 10; background: rgba(245,248,243,.94); backdrop-filter: blur(8px); padding: 10px 18px 8px; display: flex; flex-direction: column; gap: 8px; }
+  .app-top .logo svg { flex-shrink: 0; }
+  .app-body { flex: 1; padding: 4px 18px 100px; display: flex; flex-direction: column; gap: 12px; }
+  .app-body h1 { margin: 6px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+  .app-body h2 { margin: 10px 0 0; font-size: 17px; font-weight: 800; }
+  .sub { margin: 2px 0 0; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .balance { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 6px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .balance > div { border-radius: 18px; padding: 10px 12px; }
+  .balance .k { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .balance .v { font-size: 30px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+  .balance .n { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .balance .hot { background: var(--amber); }
+  .balance .hot .k, .balance .hot .n { color: var(--ink); }
+  .ev { display: flex; flex-direction: column; gap: 10px; }
+  .ev h3 { margin: 0; font-size: 15px; font-weight: 800; }
+  .ev .meta { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .sponsor-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tabbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; height: 72px; padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid var(--line-2); display: flex; justify-content: space-around; align-items: center; z-index: 20; }
+  .tabbar button { border: 0; border-radius: 999px; background: transparent; min-width: 84px; min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .tabbar button[aria-current="page"] { background: var(--brand-soft); color: var(--brand); font-weight: 800; }
+  .list { margin: 0; padding: 0; list-style: none; }
+  .list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line-2); font-size: 14px; font-weight: 700; }
+  .list li:last-child { border-bottom: 0; }
+  .list li .small { display: block; margin-top: 2px; }
+  .ico { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); }
+  .ico.amber { background: var(--amber-soft); color: #7A4B00; }
+
+  /* Kurum paneli · web */
+  .panel { max-width: 1360px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .side { flex: 1 1 220px; max-width: 300px; background: #fff; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 18px; position: sticky; top: 24px; }
+  .org { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 18px; background: var(--bg); }
+  .org .av { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 15px; font-weight: 800; flex-shrink: 0; }
+  .side nav { display: flex; flex-direction: column; gap: 4px; }
+  .side nav button { min-height: 44px; border: 0; border-radius: 14px; padding: 0 12px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
+  .side nav button[aria-current="page"] { background: var(--brand-soft); color: var(--brand); font-weight: 800; }
+  .badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--warn); color: #fff; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+  .side .note { border-top: 1px solid var(--line-2); padding-top: 14px; font-size: 12px; font-weight: 600; line-height: 1.5; color: var(--muted); }
+  .main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+  .topbar { background: #fff; border-radius: 20px; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .main h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+  .main h2 { margin: 0; font-size: 18px; font-weight: 800; }
+  .kpis { display: flex; flex-wrap: wrap; gap: 12px; }
+  .kpi { flex: 1 1 200px; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; }
+  .kpi .k { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .kpi .v { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; margin-top: 4px; }
+  .kpi .n { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+  .kpi.hot { background: var(--amber); border-color: var(--amber); }
+  .kpi.hot .k, .kpi.hot .n { color: var(--ink); }
+  .kpi.green { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .kpi.green .k, .kpi.green .n { color: #DCEFE2; }
+  .cols { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  .cols > * { flex: 1 1 340px; min-width: 0; }
+  .box { background: #fff; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line-2); border-radius: 16px; }
+  .t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; min-width: 520px; }
+  .t th, .t td { padding: 12px 14px; border-bottom: 1px solid var(--line-2); text-align: left; vertical-align: middle; }
+  .t thead th { font-size: 12px; font-weight: 700; color: var(--muted); background: var(--bg); }
+  .t tbody tr:last-child td { border-bottom: 0; }
+  .t td.num, .t th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid2 .full { grid-column: 1 / -1; }
+  .evgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  @media (max-width: 760px) {
+    .panel { padding: 12px; gap: 12px; }
+    .side { position: static; max-width: none; flex-basis: 100%; }
+    .side nav { flex-direction: row; flex-wrap: wrap; }
+    .side .note { display: none; }
+    .grid2 { grid-template-columns: 1fr; }
+    .toast { bottom: 20px; }
+  }
+  footer { text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); padding: 10px 0 20px; }
+  footer button { border: 0; background: none; color: var(--brand); font-weight: 800; text-decoration: underline; font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+/* ---------- yardımcılar ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const tl = k => (k / 100).toLocaleString("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const n = v => Number(v).toLocaleString("tr-TR");
+const km = m => (m / 1000).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + " km";
+const pct = (a, b) => b > 0 ? Math.min(100, Math.round(a * 100 / b)) : 0;
+const SPORT = { running: "Koşu", walking: "Yürüyüş", cycling: "Bisiklet" };
+const date = d => new Date(d).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
+const time = d => new Date(d).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const key = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+const initials = s => s.split(" ").filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+
+const ICON = {
+  logo: `<svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#1F7A4D"/><path d="M7 20 C 11 20, 10 11, 15 12 S 19 17, 21 8" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  today: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19 C 9 19, 8 9, 13 10 S 18 15, 20 5"/><circle cx="20" cy="5" r="1.5"/></svg>`,
+  flag: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>`,
+  list: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>`,
+  heart: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>`,
+  run: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="4.5" r="1.8"/><path d="M8 21l3-6 3 2v5M6 12l3-4 4 1 3 4h3"/></svg>`,
+  arrow: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+  check: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8FE3B0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>`,
+  hand: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3 3h4a2 2 0 0 0 0-4h-3M7 12l4-4h3l6 5-5 5H9"/></svg>`,
+};
+
+/* ---------- durum ---------- */
+let actors = [], view = null;
+let actorId = localStorage.getItem("rota-actor") || "user-ayse";
+let tab = localStorage.getItem("rota-tab") || "bugun";
+let section = "genel";
+// ?as=<aktör>&tab=<sekme> ile doğrudan bir rol ve ekran açılır (prova ve ekran görüntüsü için).
+const qs = new URLSearchParams(location.search);
+if (qs.get("as")) actorId = qs.get("as");
+if (qs.get("tab")) { tab = qs.get("tab"); section = qs.get("tab"); }
+
+function toast(msg, err = false) {
+  const t = $("#toast");
+  t.innerHTML = (err ? "" : ICON.check) + `<span>${esc(msg)}</span>`;
+  t.className = "toast rise" + (err ? " err" : "");
+  t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3200);
+}
+
+async function api(path, body, opts = {}) {
+  const res = await fetch("/api" + path, {
+    method: body === undefined ? "GET" : "POST",
+    headers: { "Content-Type": "application/json", "X-Demo-Actor": actorId, ...(opts.key ? { "Idempotency-Key": opts.key } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "İşlem tamamlanamadı. Bağlantını kontrol et.");
+  return data;
+}
+
+async function act(btn, fn, ok) {
+  if (btn) btn.disabled = true;
+  try { const r = await fn(); await load(); toast(typeof ok === "function" ? ok(r) : ok); return true; }
+  catch (e) { toast(e.message, true); if (btn) btn.disabled = false; return false; }
+}
+
+async function load() {
+  view = await api("/view");
+  render();
+}
+
+function roleSwitch() {
+  const tag = { user: "", ngo: "STK · ", company: "Firma · " };
+  return `<div class="seg" role="group" aria-label="Demo hesap">${actors.map(a =>
+    `<button data-actor="${a.id}" aria-pressed="${a.id === actorId}">${esc(tag[a.role] + a.name.split(" ")[0])}</button>`).join("")}</div>`;
+}
+
+function render() {
+  const role = view.actor.role;
+  document.body.classList.toggle("panel-mode", role !== "user");
+  $("#root").innerHTML = role === "user" ? userApp(view) : panelApp(view);
+}
+
+/* ---------- Katılımcı: mobil uygulama ---------- */
+function sponsorPills(c) {
+  return c.sponsors.length
+    ? c.sponsors.map(s => `<span class="pill amber">${esc(s.name)} · ${tl(s.amountKurus)}</span>`).join("")
+    : `<span class="pill">Sponsor aranıyor</span>`;
+}
+
+function userApp(v) {
+  const earned = v.events.reduce((s, e) => s + e.earned, 0);
+  const given = v.events.reduce((s, e) => s + e.given, 0);
+  const givenTl = v.donations.reduce((s, d) => s + d.amountKurus, 0);
+  const joined = v.events.filter(e => e.joined);
+  const tabs = [["bugun", "Bugün", ICON.today], ["etkinlik", "Etkinlikler", ICON.flag], ["gecmis", "Geçmiş", ICON.list]];
+  let body = "";
+
+  if (tab === "bugun") {
+    body = `<div><h1>Bugün</h1><p class="sub">Merhaba ${esc(v.actor.name.split(" ")[0])} · ${joined.length ? joined.length + " etkinliğe katılıyorsun" : "henüz bir etkinliğe katılmadın"}</p></div>
+      <div class="balance">
+        <div><div class="k">Kazanılan puan</div><div class="v">${n(earned)}</div><div class="n">Etkinliklerdeki hareketinden</div></div>
+        <div class="${earned - given > 0 ? "hot" : ""}"><div class="k">Bağışa hazır</div><div class="v">${n(earned - given)}</div><div class="n">${tl((earned - given) * 10)} değerinde</div></div>
+      </div>
+      ${joined.length ? joined.map(myEvent).join("") : `<div class="card ev"><h3>İlk etkinliğini seç</h3><p class="sub">STK'ların açtığı etkinliklere katıl. Yaptığın her kilometre puana, puanların bağışa dönüşür.</p><button class="btn big" data-tab="etkinlik">Etkinliklere göz at ${ICON.arrow}</button></div>`}
+      ${given ? `<div class="card" style="display:flex;align-items:center;gap:12px"><div class="ico amber">${ICON.heart}</div><div><b style="font-size:15px">${tl(givenTl)} STK'lara ulaştı</b><div class="small">${n(given)} puan bağışladın. Tutarı sponsor firmalar ödedi.</div></div></div>` : ""}`;
+  } else if (tab === "etkinlik") {
+    body = `<div><h1>Etkinlikler</h1><p class="sub">STK'ların açtığı, firmaların sponsor olduğu etkinlikler</p></div>
+      ${v.events.map(e => discoverEvent(e)).join("")}`;
+  } else {
+    body = `<div><h1>Geçmiş</h1><p class="sub">Puanın nereden geldi, nereye gitti</p></div>
+      <div class="card"><div class="eyebrow">Hareketler</div><ul class="list">${v.activities.length ? v.activities.map(a =>
+        `<li><div style="display:flex;gap:12px;align-items:center"><div class="ico">${ICON.run}</div><div>${esc(a.event)}<span class="small">${km(a.metres)}${a.countedMetres < a.metres ? ` · hedefe sayılan ${km(a.countedMetres)}` : ""} · ${time(a.at)}</span></div></div><span style="color:var(--brand)">+${n(a.points)}</span></li>`).join("")
+        : `<li class="empty">Henüz hareket yok.</li>`}</ul></div>
+      <div class="card"><div class="eyebrow">Bağışlar</div><ul class="list">${v.donations.length ? v.donations.map(d =>
+        `<li><div style="display:flex;gap:12px;align-items:center"><div class="ico amber">${ICON.heart}</div><div>${esc(d.ngo)}<span class="small">${esc(d.event)} · ${n(d.points)} puan · ${time(d.at)}</span></div></div><span>${tl(d.amountKurus)}</span></li>`).join("")
+        : `<li class="empty">Henüz bağış yok.</li>`}</ul></div>`;
+  }
+
+  return `<div class="app">
+    <div class="app-top">
+      <div class="row-between" style="align-items:center"><div class="logo">${ICON.logo}<div><b>rota</b><small>Hareket et, iyiliğe dönüştür</small></div></div><span class="demo-tag">DEMO</span></div>
+      <div style="overflow-x:auto">${roleSwitch()}</div>
+    </div>
+    <main class="app-body rise">${body}
+      <footer>Kurgusal demo verisi. Ödemeler simülasyondur. <button data-reset>Demoyu sıfırla</button></footer>
+    </main>
+    <nav class="tabbar" aria-label="Ana menü">${tabs.map(([id, label, icon]) =>
+      `<button data-tab="${id}" aria-current="${tab === id ? "page" : "false"}">${icon}<span>${label}</span></button>`).join("")}</nav>
+  </div>`;
+}
+
+function myEvent(e) {
+  const c = e.card, avail = e.earned - e.given, done = e.progressMetres >= c.goalMetres;
+  return `<div class="card ev">
+    <div class="row-between"><h3>${esc(c.title)}</h3><span class="small">${SPORT[c.sport]}</span></div>
+    <div class="meta">${esc(c.ngo.name)} · ${date(c.startsOn)} – ${date(c.endsOn)}</div>
+    <div class="bar" role="progressbar" aria-label="Etkinlik ilerlemesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(e.progressMetres, c.goalMetres)}"><i style="width:${pct(e.progressMetres, c.goalMetres)}%"></i></div>
+    <div class="row-between small"><span>${km(e.progressMetres)} / ${km(c.goalMetres)}</span><span>${done ? "Hedef tamamlandı" : km(c.goalMetres - e.progressMetres) + " kaldı"}</span></div>
+    ${done ? "" : `<div class="inline"><input type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="Kaç km?" aria-label="Mesafe (km)" data-km="${c.id}"><button class="btn" data-run="${c.id}">${ICON.run} Kaydet</button></div>
+    <div class="small">1 km = ${c.pointsPerKm} puan · Puanlar yalnız ${esc(c.ngo.name)} için geçerli</div>`}
+    <div class="sponsor-strip">${sponsorPills(c)}</div>
+    ${avail > 0 ? `<div class="inline"><input type="number" min="1" step="1" inputmode="numeric" value="${avail}" aria-label="Bağışlanacak puan" data-pts="${c.id}"><button class="btn amber" data-donate="${c.id}">${ICON.heart} Bağışla</button></div>
+      <div class="small">${n(avail)} puan bağışa hazır · 1 puan = 10 kuruş, tutarı sponsor öder</div>`
+      : e.given > 0 ? `<span class="pill green">${n(e.given)} puan bağışlandı · ${esc(c.ngo.name)}</span>` : ""}
+  </div>`;
+}
+
+function discoverEvent(e) {
+  const c = e.card;
+  return `<div class="card ev">
+    <div class="row-between"><h3>${esc(c.title)}</h3>${e.joined ? `<span class="pill green">Katıldın</span>` : `<span class="small">${SPORT[c.sport]}</span>`}</div>
+    <div class="meta">${esc(c.ngo.name)} · ${date(c.startsOn)} – ${date(c.endsOn)}${c.location ? " · " + esc(c.location) : ""}</div>
+    ${c.description ? `<p class="sub" style="margin:0">${esc(c.description)}</p>` : ""}
+    <div class="sponsor-strip"><span class="pill">${SPORT[c.sport]} · kişi başı ${km(c.goalMetres)}</span><span class="pill">1 km = ${c.pointsPerKm} puan</span><span class="pill">${c.participants} katılımcı</span></div>
+    <div class="sponsor-strip">${sponsorPills(c)}</div>
+    ${e.joined ? `<button class="btn ghost big" data-tab="bugun">Bugün ekranına git ${ICON.arrow}</button>`
+      : `<button class="btn big" data-join="${c.id}">Etkinliğe katıl ${ICON.arrow}</button><div class="small">Katılım tek başına puan getirmez. Puan, etkinlikte yaptığın hareketten gelir.</div>`}
+  </div>`;
+}
+
+/* ---------- STK ve Firma: web paneli ---------- */
+function panelApp(v) {
+  const a = v.actor, isNgo = a.role === "ngo";
+  const pending = !isNgo ? v.requests.filter(r => r.status === "pending").length : 0;
+  const menu = isNgo
+    ? [["genel", "Genel bakış"], ["etkinlik", "Etkinlik aç"], ["sponsor", "Sponsorluklar"]]
+    : [["genel", "Genel bakış"], ["teklif", "STK teklifleri", pending], ["etkinlik", "Etkinlikler"]];
+  if (!menu.some(m => m[0] === section)) section = "genel";
+  const av = isNgo ? "background:#DCEFE2;color:#1F7A4D" : "background:#F2A93B;color:#13261C";
+  const content = isNgo ? ngoSection(v) : companySection(v);
+  return `<div class="panel">
+    <aside class="side">
+      <div class="logo">${ICON.logo}<div><b>rota</b><small>Kurum paneli</small></div><span class="demo-tag" style="margin-left:auto">DEMO</span></div>
+      <div class="org"><div class="av" style="${av}">${esc(initials(a.name))}</div><div><div style="font-size:14px;font-weight:800">${esc(a.name)}</div><div class="small">${esc(a.subtitle)}</div></div></div>
+      <nav aria-label="Panel menüsü">${menu.map(([id, label, badge]) =>
+        `<button data-section="${id}" aria-current="${section === id ? "page" : "false"}"><span>${label}</span>${badge ? `<span class="badge">${badge}</span>` : ""}</button>`).join("")}</nav>
+      <div class="note">${isNgo ? "STK etkinlik açar, firmalardan sponsorluk ister. Katılımcıların bağışladığı puanlar sponsor bütçesinden STK'ya aktarılır." : "Firma bir etkinliğe sponsor olur. Katılımcılar puan bağışladıkça bütçeden STK'ya 1 puan = 10 kuruş aktarılır."} Tutarlar simülasyondur.</div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><span style="font-size:14px;font-weight:800">Aralık 2026</span><span class="small">${isNgo ? "STK hesabı" : "Firma hesabı"}</span></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="small">Demo hesap</span>${roleSwitch()}</div>
+      </div>
+      <div class="rise" style="display:flex;flex-direction:column;gap:18px">${content}</div>
+      <footer>Kurgusal demo verisi. Ödemeler simülasyondur. <button data-reset>Demoyu sıfırla</button></footer>
+    </main>
+  </div>`;
+}
+
+function kpis(items) {
+  return `<div class="kpis">${items.map(([k, val, note, cls]) => `<div class="kpi ${cls || ""}"><div class="k">${k}</div><div class="v">${val}</div><div class="n">${note}</div></div>`).join("")}</div>`;
+}
+
+function statusPill(s) {
+  return s === "pending" ? `<span class="pill warn">Bekliyor</span>` : s === "accepted" ? `<span class="pill green">Kabul edildi</span>` : `<span class="pill bad">Reddedildi</span>`;
+}
+
+function ngoSection(v) {
+  if (section === "etkinlik") {
+    const today = new Date().toISOString().slice(0, 10), later = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+    return `<div><h1>Etkinlik aç</h1><p class="sub">Katılımcılar bu etkinlikte yaptıkları hareketle puan kazanır. Bu etkinlikte kazanılan puanlar yalnız size bağışlanabilir.</p></div>
+      <form class="box" id="newEvent">
+        <div class="grid2">
+          <div class="field full"><label for="f-title">Başlık</label><input id="f-title" name="title" required placeholder="Örn. Fidan için 10 km"></div>
+          <div class="field full"><label for="f-desc">Bağışlar ne için kullanılacak?</label><textarea id="f-desc" name="description" placeholder="Örn. Her 100 TL ile bir fidan dikiyoruz."></textarea></div>
+          <div class="field"><label for="f-sport">Spor</label><select id="f-sport" name="sport"><option value="running">Koşu · 1 km = 10 puan</option><option value="walking">Yürüyüş · 1 km = 10 puan</option><option value="cycling">Bisiklet · 1 km = 5 puan</option></select></div>
+          <div class="field"><label for="f-goal">Kişi başı hedef (km)</label><input id="f-goal" name="goalKm" type="number" min="1" step="0.5" value="10" required></div>
+          <div class="field"><label for="f-start">Başlangıç</label><input id="f-start" name="startsOn" type="date" value="${today}" required></div>
+          <div class="field"><label for="f-end">Bitiş</label><input id="f-end" name="endsOn" type="date" value="${later}" required></div>
+          <div class="field full"><label for="f-loc">Yer</label><input id="f-loc" name="location" placeholder="Buluşma noktası veya “Uzaktan katılım”"></div>
+        </div>
+        <div><button class="btn" type="submit">Etkinliği yayımla ${ICON.arrow}</button></div>
+      </form>`;
+  }
+  if (section === "sponsor") {
+    return `<div><h1>Sponsorluklar</h1><p class="sub">Firmalara etkinliğin için sponsorluk teklifi gönder</p></div>
+      <div class="cols">
+        <form class="box" id="sponsorReq">
+          <h2>Yeni teklif</h2>
+          <div class="field"><label for="s-ev">Etkinlik</label><select id="s-ev" name="eventId">${v.events.map(e => `<option value="${e.card.id}">${esc(e.card.title)}</option>`).join("")}</select></div>
+          <div class="field"><label for="s-co">Firma</label><select id="s-co" name="companyId">${v.companies.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></div>
+          <div class="field"><label for="s-amt">İstenen tutar (TL)</label><input id="s-amt" name="amountTl" type="number" min="1" value="5000" required></div>
+          <div class="field"><label for="s-msg">Mesaj</label><textarea id="s-msg" name="message">Etkinliğimize sponsor olur musunuz? Katılımcılarımızın her puanı 10 kuruş olarak STK'mıza ulaşacak.</textarea></div>
+          <div><button class="btn" type="submit" ${v.events.length ? "" : "disabled"}>Teklif gönder ${ICON.arrow}</button></div>
+        </form>
+        <div class="box"><h2>Gönderilen teklifler</h2>
+          <ul class="list">${v.requests.length ? v.requests.map(r => `<li><div>${esc(r.company)}<span class="small">${esc(r.event)} · ${tl(r.amountKurus)}</span></div>${statusPill(r.status)}</li>`).join("") : `<li class="empty">Henüz teklif yok.</li>`}</ul>
+        </div>
+      </div>`;
+  }
+  const t = v.totals;
+  return `<div><h1>Genel bakış</h1><p class="sub">Etkinlikler, sponsorlar ve gelen bağışlar</p></div>
+    ${kpis([
+      ["Sponsor taahhüdü", tl(t.pledgedKurus), "Firmaların ayırdığı bütçe"],
+      ["STK'ya aktarılan", tl(t.transferredKurus), "Katılımcı puanlarıyla", "hot"],
+      ["Katılımcı", n(t.participants), v.events.length + " etkinlikte"],
+      ["Kalan bütçe", tl(t.pledgedKurus - t.transferredKurus), "Yeni bağışları karşılar", "green"],
+    ])}
+    ${v.events.map(e => {
+      const c = e.card;
+      return `<div class="box">
+        <div class="row-between" style="flex-wrap:wrap"><h2>${esc(c.title)}</h2><span class="small">${SPORT[c.sport]} · kişi başı ${km(c.goalMetres)} · ${date(c.startsOn)} – ${date(c.endsOn)}</span></div>
+        <div class="sponsor-strip">${sponsorPills(c)}</div>
+        <div class="row-between small"><span>Sponsor bütçesinden aktarılan</span><b style="color:var(--ink)">${tl(c.transferredKurus)} / ${tl(c.pledgedKurus)}</b></div>
+        <div class="bar amber"><i style="width:${pct(c.transferredKurus, c.pledgedKurus)}%"></i></div>
+        <div class="tablewrap"><table class="t"><thead><tr><th>Katılımcı</th><th class="num">Mesafe</th><th class="num">Kazanılan</th><th class="num">Bağışlanan</th></tr></thead><tbody>${
+          e.participants.length ? e.participants.map(p => `<tr><td><b>${esc(p.name)}</b></td><td class="num">${km(p.metres)}</td><td class="num">${n(p.earned)}</td><td class="num">${n(p.given)}</td></tr>`).join("")
+          : `<tr><td colspan="4" class="muted">Henüz katılımcı yok.</td></tr>`}</tbody></table></div>
+      </div>`;
+    }).join("") || `<div class="box"><h2>Henüz etkinlik yok</h2><div><button class="btn" data-section="etkinlik">İlk etkinliği aç ${ICON.arrow}</button></div></div>`}
+    <div class="box"><h2>Gelen bağışlar</h2><ul class="list">${v.donations.length ? v.donations.map(d =>
+      `<li><div style="display:flex;gap:12px;align-items:center"><div class="ico amber">${ICON.heart}</div><div>${esc(d.event)}<span class="small">${n(d.points)} puan · ${esc(d.label || "sponsor ödemesi")} · ${time(d.at)}</span></div></div><span>${tl(d.amountKurus)}</span></li>`).join("") : `<li class="empty">Henüz bağış yok.</li>`}</ul></div>`;
+}
+
+function companySection(v) {
+  if (section === "teklif") {
+    return `<div><h1>STK teklifleri</h1><p class="sub">STK'ların etkinlikleri için gönderdiği sponsorluk istekleri</p></div>
+      <div class="evgrid">${v.requests.length ? v.requests.map(r => `<div class="box">
+        <div class="row-between"><h2 style="font-size:16px">${esc(r.event)}</h2>${statusPill(r.status)}</div>
+        <div class="small">${esc(r.ngo)} · istenen ${tl(r.amountKurus)}</div>
+        ${r.message ? `<p class="sub" style="margin:0">“${esc(r.message)}”</p>` : ""}
+        ${r.status === "pending" ? `<div class="field"><label for="acc-${r.id}">Sponsorluk tutarı (TL)</label><input id="acc-${r.id}" type="number" min="1" value="${r.amountKurus / 100}" data-acc-amt="${r.id}"></div>
+          <div class="inline"><button class="btn amber" data-accept="${r.id}">${ICON.hand} Sponsor ol</button><button class="btn ghost" data-decline="${r.id}">Reddet</button></div>` : ""}
+      </div>`).join("") : `<div class="box"><div class="empty">Teklif yok.</div></div>`}</div>`;
+  }
+  if (section === "etkinlik") {
+    return `<div><h1>Etkinlikler</h1><p class="sub">Doğrudan sponsor olabileceğin STK etkinlikleri</p></div>
+      <div class="evgrid">${v.events.map(c => `<div class="box">
+        <h2 style="font-size:16px">${esc(c.title)}</h2>
+        <div class="small">${esc(c.ngo.name)} · ${SPORT[c.sport]} · kişi başı ${km(c.goalMetres)} · ${c.participants} katılımcı</div>
+        ${c.description ? `<p class="sub" style="margin:0">${esc(c.description)}</p>` : ""}
+        <div class="sponsor-strip">${sponsorPills(c)}</div>
+        <div class="row-between small"><span>Aktarılan</span><b style="color:var(--ink)">${tl(c.transferredKurus)} / ${tl(c.pledgedKurus)}</b></div>
+        <div class="bar amber"><i style="width:${pct(c.transferredKurus, c.pledgedKurus)}%"></i></div>
+        <div class="inline"><input type="number" min="1" inputmode="numeric" placeholder="Tutar (TL)" aria-label="Sponsorluk tutarı (TL)" data-sp-amt="${c.id}"><button class="btn amber" data-sponsor="${c.id}">${ICON.hand} Sponsor ol</button></div>
+      </div>`).join("")}</div>`;
+  }
+  const pledged = v.totals.pledgedKurus;
+  const reached = v.sponsorships.reduce((s, x) => s + Math.min(x.amountKurus, Math.round(x.eventTransferredKurus * x.amountKurus / Math.max(1, x.eventPledgedKurus))), 0);
+  return `<div><h1>Genel bakış</h1><p class="sub">Sponsorluklar ve STK'lara ulaşan etkisi</p></div>
+    ${kpis([
+      ["Toplam sponsorluk", tl(pledged), v.sponsorships.length + " etkinlikte"],
+      ["STK'lara ulaşan", tl(reached), "Katılımcı bağışlarıyla", "hot"],
+      ["Bekleyen teklif", n(v.requests.filter(r => r.status === "pending").length), "STK'lardan gelen"],
+    ])}
+    <div class="box"><h2>Sponsorluklarım</h2>
+      <div class="tablewrap"><table class="t"><thead><tr><th>Etkinlik</th><th>STK</th><th class="num">Taahhüt</th><th class="num">Etkinlikte aktarılan</th></tr></thead><tbody>${
+        v.sponsorships.length ? v.sponsorships.map(s => `<tr><td><b>${esc(s.event)}</b></td><td>${esc(s.ngo)}</td><td class="num">${tl(s.amountKurus)}</td><td class="num">${tl(s.eventTransferredKurus)} / ${tl(s.eventPledgedKurus)}</td></tr>`).join("")
+        : `<tr><td colspan="4" class="muted">Henüz sponsorluk yok.</td></tr>`}</tbody></table></div>
+    </div>`;
+}
+
+/* ---------- olaylar ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.actor) { actorId = d.actor; localStorage.setItem("rota-actor", actorId); section = "genel"; load().catch(err => toast(err.message, true)); return; }
+  if (d.tab) { tab = d.tab; localStorage.setItem("rota-tab", tab); render(); window.scrollTo(0, 0); return; }
+  if (d.section) { section = d.section; render(); window.scrollTo(0, 0); return; }
+  if (d.reset !== undefined) {
+    if (!confirm("Demo verisi başlangıç durumuna dönsün mü?")) return;
+    fetch("/api/demo/reset", { method: "POST" }).then(() => { tab = "bugun"; section = "genel"; return load(); }).then(() => toast("Demo verisi sıfırlandı."));
+    return;
+  }
+  if (d.join) act(b, () => api(`/events/${d.join}/join`, {}), "Etkinliğe katıldın. Hareket ettikçe puan kazanacaksın.");
+  if (d.run) {
+    const v = parseFloat(($(`[data-km="${d.run}"]`).value || "").replace(",", "."));
+    if (!(v > 0)) return toast("Mesafeyi km olarak gir.", true);
+    act(b, () => api(`/events/${d.run}/activities`, { km: v }, { key: key() }),
+      r => r.points ? `+${n(r.points)} puan kazandın · ${km(r.counted)} sayıldı` : "Kişi hedefin dolmuş, bu hareket puan getirmedi.");
+  }
+  if (d.donate) {
+    const p = parseInt($(`[data-pts="${d.donate}"]`).value, 10);
+    if (!(p > 0)) return toast("Bağışlanacak puanı gir.", true);
+    act(b, () => api(`/events/${d.donate}/donations`, { points: p }, { key: key() }),
+      r => `${n(r.points)} puan → ${tl(r.amountKurus)} bağışlandı · Alıcı: ${r.ngo}`);
+  }
+  if (d.accept) {
+    const amt = parseInt($(`[data-acc-amt="${d.accept}"]`).value, 10) || 0;
+    act(b, () => api(`/sponsor-requests/${d.accept}/accept`, { amountTl: amt }), "Sponsorluk başladı. Katılımcı bağışları bu bütçeden STK'ya aktarılacak.");
+  }
+  if (d.decline) act(b, () => api(`/sponsor-requests/${d.decline}/decline`, {}), "Teklif reddedildi.");
+  if (d.sponsor) {
+    const amt = parseInt($(`[data-sp-amt="${d.sponsor}"]`).value, 10);
+    if (!(amt > 0)) return toast("Sponsorluk tutarını TL olarak gir.", true);
+    act(b, () => api(`/events/${d.sponsor}/sponsorships`, { amountTl: amt }), `${tl(amt * 100)} sponsorluk eklendi.`);
+  }
+});
+
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, data = Object.fromEntries(new FormData(f)), btn = f.querySelector("button[type=submit]");
+  if (f.id === "newEvent")
+    act(btn, () => api("/events", { ...data, goalKm: parseFloat(data.goalKm) }), "Etkinlik yayımlandı. Şimdi firmalara sponsorluk teklifi gönder.")
+      .then(ok => { if (ok) { section = "sponsor"; render(); } });
+  if (f.id === "sponsorReq")
+    act(btn, () => api(`/events/${data.eventId}/sponsor-requests`, { companyId: data.companyId, amountTl: parseInt(data.amountTl, 10), message: data.message }), "Teklif firmaya gönderildi.");
+});
+
+if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => {});
+
+(async () => {
+  actors = await (await fetch("/api/actors")).json();
+  if (!actors.some(a => a.id === actorId)) actorId = actors[0].id;
+  await load();
+})().catch(e => { $("#root").innerHTML = `<div class="app"><main class="app-body"><h1>Bağlantı yok</h1><p class="sub">Sunucuya ulaşılamadı: ${esc(e.message)}</p></main></div>`; });
+</script>
+</body>
+</html>

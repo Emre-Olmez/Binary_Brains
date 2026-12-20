@@ -186,4 +186,5 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 
 <!-- sync:X -->
 - [P0-X](docs/changes/P0-X/009.md) · **sürüyor** — AC-07 ve AC-15 için simülatörün iki teslimi telefonda tek kayıt olur. Telefonun ACK'si yeniden gönderimi durdurur. Sonuç Robolectric ve simülatör kanıtıdır.
+- [P1-X](docs/changes/P1-X/001.md) · **sürüyor** — FR-01, FR-06, FR-07 ve FR-10 için yerel veriyle katılımcı, STK ve firma ekranları yenilendi. Ödeme, kalıcı defter ve API doğrulaması açık.
 <!-- /sync:X -->
