@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "sessionId": "session-038",
+  "revision": 1,
+  "source": "demo",
+  "sport": "running",
+  "startedAt": "2026-12-01T09:20:00Z",
+  "endedAt": "2026-12-01T09:40:00Z",
+  "distanceMeters": 2000,
+  "durationSeconds": 1200,
+  "eventId": "event-a",
+  "ngoId": "ngo-a"
+}

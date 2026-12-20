@@ -3,4 +3,5 @@
 !tools/watch-sim/requirements.lock
 !contracts/watch/*.json
 !contracts/watch/examples/*.json
+!contracts/watch/examples/p2/*.json
 !tests/watch/*.py

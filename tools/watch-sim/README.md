@@ -59,3 +59,9 @@ docker @run status
 - `pause` yalnız koşan, `resume` yalnız duraklamış oturumu değiştirir. `finish` duraklıyken de çalışır. Tam metre ve en az bir saniye aktif süre ister.
 - `finish` özeti doğrular ve teslim kuyruğuna aynı işlemde yazar. Biten oturum kapanır. Reddedilen her komut kaydı değiştirmez, çıkış kodu 1 ve tek hata satırı verir.
 - Bu akış demo kaynağıdır. Fiziksel saat ölçümü ve telefonun kalıcı kayıt sayısı ayrıca kanıtlanır.
+
+## Sensör profili ve P2 örnekleri · P2-C
+
+- `start` isteğe bağlı `--distance-sensor` alır. Varsayılan `available`. `unavailable` veya başka bir değer verilirse oturum açılmaz, kuyruk boş kalır, çıkış kodu 1 olur.
+- [P2 örnekleri](../../contracts/watch/README.md#p2-örnekleri--b-için-test-girdisi) her biri tek `start` ve `finish` çağrısıyla üretilir. `tests/watch/test_samples.py` bayt eşitliğini, `tests/watch/test_redelivery.py` ekran kapanması, geç teslim, art arda koşu ve yeniden iletimi korur.
+- Ekranın kapanması duraklama sayılmaz. Komut gelmeyen aralık aktif süreye girer, yalnız `pause` ile `resume` arası çıkarılır.

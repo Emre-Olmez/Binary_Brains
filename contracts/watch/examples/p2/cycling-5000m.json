@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "sessionId": "session-p2-cycling",
+  "revision": 1,
+  "source": "demo",
+  "sport": "cycling",
+  "startedAt": "2026-12-04T09:00:00Z",
+  "endedAt": "2026-12-04T09:20:00Z",
+  "distanceMeters": 5000,
+  "durationSeconds": 1200,
+  "eventId": "event-cycling",
+  "ngoId": "ngo-a"
+}

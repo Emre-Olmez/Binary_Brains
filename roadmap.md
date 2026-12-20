@@ -323,6 +323,7 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 <!-- sync:C -->
 - [P0-C](docs/changes/P0-C/001.md) · **tamamlandı** — P0-C.01–03 simülatör yolu tamamlandı. WATCH 5 referans profili koşullu. İki teslim tek oturuma ait, eşleşen ACK sonrasında bekleyen kayıt kalmadı.
 - [P1-C](docs/changes/P1-C/001.md) · **sürüyor** — P1-C.01 ve P1-C.02 hazırlığı tools/watch-sim/ ve tests/watch/ içinde tamam. P0-X kapanınca telefon kuyruğuyla prova edilip adımlar işaretlenecek. P0-A ve P0-X dosyalarına dokunulmadı.
+- [P2-C](docs/changes/P2-C/001.md) · **sürüyor** — P2-C.01 ve P2-C.02 hazırlığı. contracts/watch/examples/p2/ B'nin test girdisidir. P1-X kapanmadan adımlar işaretlenmez. Şema değişmedi. P1-C PR #2 ve teslim provası ayrı bekliyor.
 <!-- /sync:C -->
 
 ### X · Entegrasyon

@@ -37,6 +37,7 @@ def main():
     begin.add_argument("session")
     for option in ("--sport", "--event", "--ngo", "--at"):
         begin.add_argument(option, required=True)
+    begin.add_argument("--distance-sensor", default="available")
     for name in ("pause", "resume"):
         commands.add_parser(name).add_argument("--at", required=True)
     end = commands.add_parser("finish")
@@ -59,7 +60,7 @@ def main():
             print(json.dumps(outbox.transact(args.db, outbox.status)))
         elif args.command == "start":
             outbox.transact(args.db, session.start, args.session, args.sport,
-                            args.event, args.ngo, args.at)
+                            args.event, args.ngo, args.at, args.distance_sensor)
         elif args.command in ("pause", "resume"):
             outbox.transact(args.db, getattr(session, args.command), args.at)
         elif args.command == "finish":

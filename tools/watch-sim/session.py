@@ -65,7 +65,10 @@ def open_recording(db, at):
     return session, state, active + (int(elapsed) if state == "running" else 0)
 
 
-def start(db, session, sport, event_id, ngo_id, at):
+def start(db, session, sport, event_id, ngo_id, at, distance_sensor="available"):
+    # Without a distance sensor v1 has no honest distanceMeters, so nothing is recorded.
+    if distance_sensor != "available":
+        raise ValueError("distance sensor not available")
     ensure_table(db)
     # Validate every start field against v1 now instead of failing at finish.
     probe = summary((session, sport, event_id, ngo_id, at),
