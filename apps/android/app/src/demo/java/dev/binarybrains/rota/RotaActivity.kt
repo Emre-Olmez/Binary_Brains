@@ -1,6 +1,8 @@
 package dev.binarybrains.rota
 
 import android.os.Bundle
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.edit
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -154,6 +156,13 @@ internal val gap = Arrangement.spacedBy(12.dp)
 
 @Composable internal fun Rota(model: LocalDemo) {
     val s=model.state
+    val gate=rememberPermissionGate()
+    // Remember the public preset only, so restoring a workout never substitutes a different target.
+    val preferences=LocalContext.current.getSharedPreferences("movefor-map",android.content.Context.MODE_PRIVATE)
+    val choiceKey="target-${s.user}"
+    var target by rememberSaveable(s.user) {
+        mutableIntStateOf(preferences.getInt(choiceKey,0).coerceIn(destinations.indices))
+    }
     val active=s.active()
     val pending=s.mine().count { it.pending }
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -184,17 +193,20 @@ internal val gap = Arrangement.spacedBy(12.dp)
     val notices=s.results().count { s.unread(it) }
     Scaffold(topBar={
         Row(full.statusBarsPadding().padding(horizontal=16.dp,vertical=5.dp),
-            verticalAlignment=Alignment.CenterVertically) {
+            horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
             if(screen!="") TextButton({back()}) { Text("←  Geri") }
             else {
-                Box(Modifier.background(Pine,RoundedCornerShape(11.dp)).padding(5.dp)) { Glyph(4,Lime) }
-                Text(" rota",fontWeight=FontWeight.Black,fontSize=27.sp)
+                Row(Modifier.weight(1f,fill=false),verticalAlignment=Alignment.CenterVertically) {
+                    Image(painterResource(R.drawable.rota),null,Modifier.size(36.dp))
+                    Text(" MoveFor",fontWeight=FontWeight.Black,fontSize=23.sp,
+                        letterSpacing=(-1).sp,maxLines=1)
+                }
             }
-            Spacer(Modifier.weight(1f))
+            if(screen!="") Spacer(Modifier.weight(1f))
             if(screen=="") {
                 if(notices>0) TextButton({go("inbox")}) { Text("$notices yeni") }
                 TextButton({go("demo")}) { Text(roles[s.user]+" · Demo ▾") }
-            } else Text(if(s.online) "Rota  /  Demo" else "Çevrimdışı",color=Green,fontWeight=Bold)
+            } else Text(if(s.online) "MoveFor  /  Demo" else "Çevrimdışı",color=Green,fontWeight=Bold)
         }
     },bottomBar={
         if(screen=="") NavigationBar(containerColor=Color.White) {
@@ -297,7 +309,13 @@ internal val gap = Arrangement.spacedBy(12.dp)
                         else refresh("Tarih çakışıyor. Mevcut etkinliğinin dışındaki bir aralığı seç.")
                     }
                     "give" -> Give(s,charity,{go("",2); refresh("Bağışın kaydedildi. Durumunu Geçmiş’ten izleyebilirsin.")},{ refresh() })
-                    "start","run" -> Session(s,screen=="run", { go("run"); refresh() },{ refresh() },{ go("summary"); refresh() })
+                    "start","run" -> Session(s,screen=="run",gate,target, { choice ->
+                        target=choice
+                        preferences.edit { putInt(choiceKey,choice) }
+                        go("run")
+                        refresh()
+                        gate.request()
+                    },{ refresh() },{ go("summary"); refresh() })
                     "summary" -> {
                         Title("Aktivite özeti",true)
                         s.mine().firstOrNull()?.let { SummaryCard(s,it) }
@@ -398,7 +416,7 @@ internal val gap = Arrangement.spacedBy(12.dp)
                                     Action(if(s.member(i)) "İlerlemeyi gör" else "Etkinliği incele",false){selected=i;go("detail")}
                                 }
                                 if(pos==0 && filter==0) Panel(Color(0xFFE5EFDA)) {
-                                    Note("Örnek reklam · Rota Atölye")
+                                    Note("Örnek reklam · MoveFor Atölye")
                                     Title("Tekrar doldur, yola devam et.")
                                     Note("Günlük yürüyüşler için yeniden kullanılabilir matara.")
                                 }

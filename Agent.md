@@ -154,7 +154,7 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 <!-- sync:A -->
 - [P0-A](docs/changes/P0-A/001.md) · **sürüyor** — Android araçları Docker içinde çalışır. Bağımlılık kilidi zorunludur. Sahte sunucu uygulama içindedir ve her açılışta bağlantısı kapalıdır. WorkManager ile arka plan gönderimi gerçek API ile P1-A'ya kaldı.
 - [P1-A](docs/changes/P1-A/002.md) · **sürüyor** — Rota, Compose ve bellekteki sentetik verilerle çalışır. İnternet izni ve USB tüneli gerekmez. Web oturumu bağımsızdır. P0 debug uygulaması ayrıdır.
-- [P2-A](docs/changes/P2-A/001.md) · **sürüyor** — Demo yerel örnek dosyası, hesap ayrımı ve açık onay kullanır. Üretim kuyruğundan bağımsızdır. Saat, bağlantı, eşleşme ve kurum rolleri simülasyondur. Canlı veriler rapora girmez.
+- [P2-A](docs/changes/P2-A/002.md) · **sürüyor** — MoveFor adı ve simgesi aynı uygulama kimliğini kullanır. Konum yalnız ön planda yaklaşık mesafe hesabı içindir. OpenStreetMap hazır hedefi alır. Cihaz konumu saklanmaz ve haritaya iletilmez.
 <!-- /sync:A -->
 
 ### B · Backend

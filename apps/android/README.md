@@ -22,9 +22,9 @@ Konteynerin çalışma dizini `/workspace/apps/android`. İmaj ve Gradle dağıt
 
 Yalnız demo hesabı ve yerel örnekler vardır. P0'da gerçek oturum, ücret, ödeme, hareket eşleştirme, puan hesabı ve gerçek saat desteği yoktur.
 
-## Rota · çevrimdışı katılımcı demosu
+## MoveFor · katılımcı demosu
 
-`demo` ayrı bir Jetpack Compose uygulamasıdır. Paket adı `dev.binarybrains.rota`. Normal `debug` derlemesi P0 kuyruk provasını açar. Rota yalnızca örnek verileri uygulamaya özel yerel dosyada saklar. İlk açılışta Ayşe hesabında 20 serbest puan vardır. Örnek başlık ve buluşma noktası kullan. Web paneli ile veri paylaşılmaz. Sunucu, internet, USB tüneli ve konum izni gerekmez.
+`demo` ayrı bir Jetpack Compose uygulamasıdır. Paket adı `dev.binarybrains.rota`. Normal `debug` derlemesi P0 kuyruk provasını açar. MoveFor yalnızca örnek verileri uygulamaya özel yerel dosyada saklar. İlk açılışta Ayşe hesabında 20 serbest puan vardır. Örnek başlık ve buluşma noktası kullan. Web paneli ile veri paylaşılmaz. Uygulama kimliği yerinde güncelleme için korunur. Aktivite ve puan simülasyonu çevrimdışı çalışır. İsteğe bağlı hedef haritası internet kullanır.
 
 Depo kökünde PowerShell ile çalıştır. Geliştirme imzası yerel Docker biriminde kalır. Kurulum için önceden hazır ADB kullanılır.
 
@@ -32,10 +32,18 @@ Depo kökünde PowerShell ile çalıştır. Geliştirme imzası yerel Docker bir
 docker compose -f apps/android/compose.yaml build android
 docker compose -f apps/android/compose.yaml run --rm -v bb-rota-debug:/root/.android android :app:assembleDemo :app:lintDemo :app:testDebugUnitTest
 $dir = New-Item -ItemType Directory -Force -Path apps/android/build/rota
-docker run --rm --network none -v bb-android_app-build:/build:ro -v "$($dir.FullName):/out" --entrypoint cp bb-android-android /build/outputs/apk/demo/app-demo.apk /out/Rota-MVP.apk
-adb -d install -r apps/android/build/rota/Rota-MVP.apk
+docker run --rm --network none -v bb-android_app-build:/build:ro -v "$($dir.FullName):/out" --entrypoint cp bb-android-android /build/outputs/apk/demo/app-demo.apk /out/MoveFor.apk
+adb -d install -r apps/android/build/rota/MoveFor.apk
 adb -d shell am start -n dev.binarybrains.rota/dev.binarybrains.rota.RotaActivity
 ~~~
+
+## Konum ve hedef haritası
+
+Etkinlikte veya günlük hedefte aktiviteyi başlat. Elle beyan bir cihaz oturumu başlatmaz. Android yaklaşık konuma henüz izin vermediyse Başlat düğmesiyle sistem izni istenir. Ret durumunda aktivite devam eder. Açık bir oturumdan Haritayı göster düğmesini veya izin ayarlarını kullanabilirsin.
+
+İzin verildiğinde mesafenin altında varış noktası ve [OpenStreetMap önizlemesi](https://wiki.openstreetmap.org/wiki/Export_tab) açılır. Uygulama yalnız hazır hedefin koordinatlarını harita sağlayıcısına iletir. Sağlayıcı internet bağlantısının IP adresini görür. Cihazın yaklaşık konumu ön planda hedefe kuş uçuşu mesafe hesabında kullanılır, aktiviteye ve harita adresine yazılmaz. Arka plan takibi yoktur. Ekrandaki aktivite mesafesi simülasyondur. Yol tarifi için Haritada aç kullanılabilir.
+
+[Çendik kıyısı](https://webdosya.csb.gov.tr/v2/ced/2026/10/Burdur_icdr2025-20261020113512.pdf#page=36), [Burdur Müzesi](https://www.haritamap.com/yer/burdur-muzesi-merkez) ve [Salda Gölü Tabiat Parkı](https://kampalanlar.com/alan/salda-golu-tabiat-parki/) örnek konumlardır. Serbest metin olarak yazılan buluşma yerleri dış servise gönderilmez. Eşleşen hazır hedef yoksa başlatmadan önce harita hedefini ayrıca seç.
 
 ## Statik MVP provası
 

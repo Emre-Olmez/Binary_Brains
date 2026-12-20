@@ -28,7 +28,7 @@ Kullanıcı yürüyüş, koşu veya bisikletle puan biriktirir. Puanını seçti
 
 | Kimlik | Karar veya çalışma varsayımı | Doğrulama |
 | --- | --- | --- |
-| FR-01 | **Karar.** Telefon ve Huawei saat deneyimi. Yürüyüş, koşu ve bisiklet. Başlat, duraklat, sürdür, bitir ve kaynağı belli özet. | AC-03, AC-07, AC-15 |
+| FR-01 | **Karar.** Telefon ve Huawei saat deneyimi. Yürüyüş, koşu ve bisiklet. Başlat, duraklat, sürdür, bitir ve kaynağı belli özet. MoveFor, aktivite başlarken isteğe bağlı konum izniyle mesafenin altında varış haritası gösterir. | AC-03, AC-07, AC-15 |
 | FR-02 | **Karar.** Günlük kişisel hedefe elle adım, mesafe veya aktivite girilemez. Arayüz giriş sunmaz, sunucu da reddeder. | AC-04, AC-11 |
 | FR-03 | **Karar.** Her kullanıcı kişisel veya topluluk etkinliği açabilir. İki türde de elle kaydedilen uygun hareket puan kazandırır. Katılım tek başına puan getirmez. | AC-01, AC-05, AC-06 |
 | FR-04 | **Karar.** Hedef kişi başına. Tamamlanmayan hedefte gerçekleşen mesafe korunur. Aktif etkinlik günlük hedefi durdurur. Bir hareket bir kez sayılır. | AC-02, AC-06–09 |
@@ -140,7 +140,7 @@ Aşağıdaki örnekler test şartıdır. Sonuçlar ilgili görev kaydında kanı
 | --- | --- |
 | AC-01 | İki katılımcı 5'er km koşar. İkisinin de kişisel ilerlemesi 5 km kalır. |
 | AC-02 | Yarın başlayacak kayıt bugün hedefi durdurmaz. Aktifken hedef ve seri donar. Birikimli hedefte tek koşudan sonra kalan mesafe korunur. |
-| AC-03 | Farklı günlerde 5 km yürüyüş ve koşu 50'şer, 5 km bisiklet 25 puan getirir. |
+| AC-03 | Farklı günlerde 5 km yürüyüş ve koşu 50'şer, 5 km bisiklet 25 puan getirir. Konum reddi aktiviteyi ve puanı engellemez. İzinle hedef işaretlenir, cihaz konumu saklanmaz. |
 | AC-04 | Günlük ekranda 5.000 adım yazma alanı yoktur. Elle giriş isteği reddedilir. Cihazın 5.000 adımı 50 puandır. |
 | AC-05 | Kişisel etkinlikte elle 3 km koşu, yalnız ilgili STK'ya bağlı 30 puan verir. Serbest bakiye sabit kalır. |
 | AC-06 | Topluluk etkinliğinde elle 3 km koşu 30 puandır. Aynı koşu saatten gelince toplam yine 30'dur. |
@@ -168,7 +168,7 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 <!-- sync:A -->
 - [P0-A](docs/changes/P0-A/001.md) · **sürüyor** — FR-01, FR-10, AC-07 ve AC-15 için Android kabuğu ve kalıcı kuyruk. Aynı özet tek kayıt kalır, kayıt kesinleşmeden ACK dönmez. P0 puan üretmez.
 - [P1-A](docs/changes/P1-A/002.md) · **sürüyor** — FR-01, FR-06, FR-10 ve AC-10 için katılımcı ana ekranı, keşif, etkinlik ayrıntısı, mesafe, bağış onayı ve geçmiş yerel örneklerle yenilendi.
-- [P2-A](docs/changes/P2-A/001.md) · **sürüyor** — FR-01–11 için statik mobil prova eklendi. Ürün sahibi isteğiyle FR-07 ve jüri provasında mobil sonuç yalnız kişisel ve toplam puan gösterir. Elle beyan AC-05, AC-06 ve AC-11 uyarınca sadece aktif etkinliğin kaynak seçeneklerinde yer alır.
+- [P2-A](docs/changes/P2-A/002.md) · **sürüyor** — FR-01 ve AC-03 kapsamında MoveFor aktivite başlarken isteğe bağlı yaklaşık konum izni ister. İzin varsa kilometrenin altında işaretli örnek hedef gösterilir. İzin reddi puanı etkilemez.
 <!-- /sync:A -->
 
 ### B · Backend

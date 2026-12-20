@@ -7,7 +7,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.sp
 
-@Composable internal fun Session(s: Demo, running: Boolean, start: ()->Unit, update: ()->Unit, end: ()->Unit) {
+@Composable internal fun Session(s: Demo, running: Boolean, gate: PermissionGate, target: Int,
+    start: (Int)->Unit, update: ()->Unit, end: ()->Unit) {
     val route=s.active()?.let { s.routes[it] }
     val w=s.session()
     if(running && w!=null) {
@@ -17,11 +18,14 @@ import androidx.compose.ui.unit.sp
             Text(if(w.sport==3) "5.000 adım" else km(w.distance)+" km",color=Color.White,fontWeight=Bold,fontSize=34.sp)
             Text("Simülasyon · Hazır ölçüm",color=Color.White)
         }
+        TargetPanel(gate,fixedTarget(route) ?: destinations[target],w.paused)
         Note(route?.title ?: "Günlük hedef")
         Action(if(w.paused) "Sürdür" else "Duraklat"){s.pause();update()}
         Action("Bitir",false){s.finish();end()}
         return
     }
+    val fixed=fixedTarget(route)
+    var choice by rememberSaveable { mutableIntStateOf(if(route?.sport==2) 1 else 0) }
     var sport by rememberSaveable { mutableIntStateOf(route?.sport ?: 1) }
     var source by rememberSaveable { mutableIntStateOf(if(!s.tracking[s.user]) 2 else 0) }
     var manual by rememberSaveable { mutableStateOf("") }
@@ -39,7 +43,17 @@ import androidx.compose.ui.unit.sp
             if(route!=null && sport!=route.sport) Note("Bu aktivite geçmişte görünür. Etkinlik sırasında farklı spor puan kazandırmaz.")
             if(source==1) Note("Huawei Watch 5 simülatörü · Gerçek saat bağlantısı yok.")
             Note("Örnek ölçüm · "+if(sport==3) "5.000 adım" else km(s.sample)+" km")
-            Action("Başlat") {if(s.start(sport,source,if(sport==3) 5000 else s.sample)) start()}
+            HorizontalDivider()
+            Title("Varış noktası")
+            if(fixed==null) {
+                if(route?.onsite==true) Note("Buluşma · "+route.location)
+                Note("Haritada görmek istediğin örnek hedefi seç.")
+                Pick(destinations.map{it.name},choice){choice=it}
+            } else Note(fixed.name+" · Burdur Gölü")
+            Note("Yaklaşık konumun hedefe uzaklığı hesaplamak için kullanılır ve saklanmaz. OpenStreetMap yalnızca seçilen hedefi alır. Harita isteğe bağlıdır.")
+            Action("Başlat") {
+                if(s.start(sport,source,if(sport==3) 5000 else s.sample)) start(choice)
+            }
         } else if(route!=null) {
             Note(sports[route.sport]+" · Beyanın yalnız bu etkinlikte sayılır. Cihaz ölçümünden ayrı gösterilir.")
             Field("Beyan edilen km",manual,true){manual=it}
