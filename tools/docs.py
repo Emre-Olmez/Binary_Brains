@@ -2,6 +2,7 @@
 
 import argparse
 import html
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -40,6 +41,44 @@ def tasks(roadmap):
         require(all(f"{phase}-{lane}" in ids for lane in LANES),
                 f"{phase} için A, B, C ve X satırları gerekli")
     return ids
+
+
+def task_steps(roadmap, ids):
+    """A task's ordered steps can span several tables, e.g. P0-X preparation."""
+    steps = {task: [] for task in ids}
+    for step in re.findall(r"^\| (P[0-9]+-[^|\s]*\.[^|\s]*) \|", roadmap, re.MULTILINE):
+        task = step.partition(".")[0]
+        require(task in steps, f"Bilinmeyen adım sahibi: {step}")
+        expected = f"{task}.{len(steps[task]) + 1:02d}"
+        require(step == expected, f"{step}: beklenen adım {expected}")
+        steps[task].append(step)
+    for task in ids:
+        require(steps[task], f"{task}: adım bulunamadı")
+    return steps
+
+
+def phase_status(steps, latest):
+    """Gate against current records, including regressions in earlier phases."""
+    phases = {}
+    previous = None
+    earlier_open = []
+    for phase in dict.fromkeys(task.split("-")[0] for task in steps):
+        entries = {}
+        for lane in LANES:
+            task = f"{phase}-{lane}"
+            _, path, row = latest.get(task, (0, None, {"Durum": "planlandı"}))
+            entries[task] = {"state": row["Durum"], "record": path, "steps": steps[task]}
+        pending = [task for task in entries if entries[task]["state"] != "tamamlandı"]
+        phases[phase] = {
+            "previous_phase": previous,
+            "tasks": entries,
+            "open_tasks": pending,
+            "x_blockers": earlier_open + [task for task in pending if not task.endswith("-X")],
+            "complete": not earlier_open and not pending,
+        }
+        previous = phase
+        earlier_open.extend(pending)
+    return phases
 
 
 def new_record(task):
@@ -150,7 +189,16 @@ def run(args):
         return
     texts = {name: read(ROOT / name) for name in DOCS}
     ids = tasks(texts["roadmap.md"])
+    steps = task_steps(texts["roadmap.md"], ids)
     latest = load_records(ids)
+    if args.command in ("status", "gate"):
+        phases = phase_status(steps, latest)
+        if args.command == "status":
+            print(json.dumps({"phases": phases}, ensure_ascii=False))
+            return 0
+        require(args.phase in phases, f"Bilinmeyen faz: {args.phase}")
+        print(json.dumps(phases[args.phase], ensure_ascii=False))
+        return 0 if phases[args.phase]["complete"] else 1
     rendered = {name: render(texts[name], field, ids, latest)
                 for name, field in DOCS.items()}
     check_links({**rendered, "AGENTS.md": read(ROOT / "AGENTS.md")})
@@ -171,13 +219,14 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("new").add_argument("task")
     commands.add_parser("sync")
+    commands.add_parser("status", help="Görev durumlarını JSON olarak göster")
+    commands.add_parser("gate", help="Faz açıksa 1 döndür").add_argument("phase")
     commands.add_parser("check").add_argument("--base", help="PR hedefi veya commit")
     try:
-        run(parser.parse_args())
+        return run(parser.parse_args()) or 0
     except (DocError, OSError, UnicodeError, subprocess.CalledProcessError) as err:
         print(f"Belge denetimi başarısız: {err}", file=sys.stderr)
         return 1
-    return 0
 
 
 if __name__ == "__main__":

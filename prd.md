@@ -116,7 +116,20 @@ Mesafe metre, puan binde birim, para kuruş cinsinden tutulur. Kesirler birikir.
 | Fiziksel saat | **Koşullu** · HUAWEI WATCH 5, HarmonyOS `5.1.0` (API `18`), DevEco Studio `5.1.0.849`, HarmonyOS SDK `5.1.0` (`Ohos_sdk_public 5.1.0.110`) | Bu referans profilde ArkTS, ArkUI ve Stage modeli kullanılır. Lite Wearable çıkarsa C, JS ve uyumlu SDK sürümlerini model kanıtıyla yeniden seçer. |
 | Android bağlantısı | **Koşullu** · Android `14` (API `34`) prova telefonu, `com.huawei.hms:wearengine:5.0.3.304`, Huawei Health en az `14.0.12.310` | A telefon adaptörünü, C saat yeteneklerini doğrular. Bu SDK sürümü yalnız telefona aittir. Diğer Android sürümlerinde saat bağlantısı ayrıca sınanır. |
 
-JDK ve CPython için belirtilen serinin güncel güvenlik yamasını kullan, tam sürümü test kanıtına yaz. Belge araçlarının Python 3.10+ gereksinimi simülatörden bağımsızdır.
+#### X · Docker ve merkezi log
+
+**Karar** — Geliştirme ve test bağımlılıkları Docker içinde çalışır. Ana makineye PostgreSQL, SDK, Python veya log servisi kurulmaz. Gerçek cihaz ve imza testleri ayrı ortam kanıtı taşır. Android, saat ve API imajlarını ilgili alanlar P0'da sağlar. Mevcut [Compose dosyası](compose.yaml) ortak altyapıyı ve test araçlarını çalıştırır.
+
+| Bileşen | Seçim | Sınır |
+| --- | --- | --- |
+| Docker | Linux konteynerleri. Doğrulanan ortam Engine `29.10.2`, Compose `5.8.1` | Test edilen sürümler referanstır. `up --wait`, sağlık kontrolleri ve servis profilleri çalışmalıdır. |
+| Kalıcı veri | B tablosundaki PostgreSQL, Alpine imajı | `db` yalnız veri ağında. İş kayıtları ve loglar ayrı birimlerde tutulur. |
+| Merkezi log | VictoriaLogs `1.56.0` ve Nginx `1.30.9` | Geliştirme ortamında 7 gün, eski günlük bölümleri temizlemek için 1 GiB eşik. Yerel arayüz yalnız sorgu içindir. |
+| Geçit ve araçlar | CPython `3.12.16`, Git `2.56.1`, PostgreSQL istemcisi `18.7` | `log-gateway` standart Python kütüphanesiyle çalışır. Git ve SQL istemcisi yalnız araç imajındadır. |
+
+**Doğrulama** — [P0-X hazırlığında](roadmap.md#docker-hazırlığı) yapay bir olayın iz kimliğiyle bulunmasını ve fazladan alanların reddini göster. P0-B'de gerçek API olayını ayrıca sına. AC-10, AC-14 ve AC-16 için log kesintisi bakiyeyi veya yetki kararını değiştirmemeli. Ham kimlik, konum, sağlık ölçümü, erişim bilgisi ve ödeme referansı loga girmez. Puan ve ödeme mutabakatının kaynağı PostgreSQL iş kayıtlarıdır.
+
+Sürüm yenilerken JDK ve CPython'ın ilgili serideki güvenlik yamalarını değerlendir, imaj özetini ve doğrulama kanıtını birlikte güncelle. [Altyapı kararı](docs/adr/P0-X-docker-log.md) saklama, izleme ve geri alma koşullarını tanımlar.
 
 ## 5. Kabul senaryoları
 
@@ -170,5 +183,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/003.md) · **planlandı** — Telefon, sunucu, sözleşmeler ve simülatör için ilk kurulum sürümleri seçildi. FR-01 ve AC-15 kapsamında fiziksel saat profili koşullu. Ürün davranışı değişmedi.
+- [P0-X](docs/changes/P0-X/004.md) · **sürüyor** — Docker geliştirme ortamı ve sınırlı merkezi olay sözleşmesi eklendi. AC-10, AC-14 ve AC-16 için API kesinti ve veri ayrımı testleri ürün tesliminde doğrulanacak.
 <!-- /sync:X -->

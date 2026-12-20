@@ -12,20 +12,37 @@ permissions:
 jobs:
   docs-integrity:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Validate Compose and prepare isolated tools
+        run: |
+          docker compose config --quiet
+          docker compose build docs smoke
       - name: Check change records and generated sections
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
-            python3 tools/docs.py check
+            docker compose run --rm docs check
           else
-            python3 tools/docs.py check --base "$BASE_SHA"
+            docker compose run --rm docs check --base "$BASE_SHA"
           fi
-      - name: Check documentation tooling
-        run: python3 -B -m unittest discover -s tools -p 'test_docs.py'
+      - name: Check roadmap tooling and log gateway
+        run: docker compose run --rm docs test
+      - name: Verify database, event ingestion and read-only queries
+        run: |
+          docker compose up -d --wait --wait-timeout 120
+          docker compose run --rm smoke
+      - name: Verify log outage and recovery
+        run: |
+          docker compose stop logs
+          docker compose run --rm --no-deps smoke --outage
+          docker compose up -d --wait --wait-timeout 120
+          docker compose run --rm smoke
+      - name: Stop test services
+        if: always()
+        run: docker compose down

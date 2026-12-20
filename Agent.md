@@ -33,19 +33,20 @@ git fetch origin --prune
 git switch develop
 git merge --ff-only origin/develop
 git switch -c codex/p1-a-feat-wallet develop
-python tools/docs.py new P1-A
+docker compose run --rm docs new P1-A
 ~~~
 
 Uzakta `develop` henüz yoksa yerel entegrasyon dalını kullan. İlk paylaşımı yetkili bakımcı `git push -u origin develop` ile yapar. Uzak dal oluşunca diğerleri güncel referanstan çalışır. Yeni yerel klonda önce `git switch --track origin/develop` gerekebilir. Git geçmişi ayrışmışsa zorla eşitleme yapma.
 
 ~~~sh
-python tools/docs.py sync
+docker compose run --rm docs sync
+docker compose run --rm docs test
 git diff --check
 git status --short
 git add -- docs/changes/P1-A/001.md prd.md roadmap.md Agent.md
 git diff --cached --check
 git diff --cached
-python tools/docs.py check --base develop
+docker compose run --rm docs check --base develop
 git commit -m "feat(android): show restricted wallet balance [P1-A]"
 ~~~
 
@@ -65,17 +66,24 @@ Paylaşılmış bir değişikliği ayrı düzeltme dalında `git revert` ile ger
 
 ## 3. Belgeler her değişiklikte güncel kalır
 
-Birbirinden bağımsız işler için ayrı değişiklik kayıtları kullanılır. Python 3.10+ ve Git yeterlidir. Windows'ta `python` yerine `py -3` kullanılabilir.
+Birbirinden bağımsız işler için ayrı değişiklik kayıtları kullanılır. `docs` servisi [Compose tanımındaki](compose.yaml) proje dizininde `python tools/docs.py` çalıştırır. Eski rehberlerdeki `py -3 tools/docs.py` komutlarını da bu servis üzerinden çağır. İlk çalıştırmada araç imajı derlenir. Linux'ta yazma işlemleri için `BB_UID` ve `BB_GID` değerlerini kullanıcının sayısal kimlikleriyle eşleştir.
 
-1. `python tools/docs.py new P1-A` sıradaki `docs/changes/P1-A/001.md` dosyasını açar. Her PR yeni kayıt ekler. Birleşmiş kayıtlar değişmez.
+1. `docker compose run --rm docs new P1-A` sıradaki `docs/changes/P1-A/001.md` dosyasını açar. Her PR yeni kayıt ekler. Birleşmiş kayıtlar değişmez.
 2. `Durum` alanı `planlandı`, `sürüyor`, `engelli` veya `tamamlandı` olur. `PRD` alanına davranış ve AC kimliğini, `Plan` alanına teslimi veya engeli, `Agent` alanına teknik kuralı, `Kanıt` alanına çalıştırılan komut ve sonucu yaz. Etkilenmeyen bir alanda nedenini belirt. Kayıtlar tek satırlık özettir.
 3. Esas gereksinim değişirse ilgili PRD kuralını ve kabul senaryosunu da düzelt. Bağımlılık, öncelik veya alan değişirse roadmap'i değiştir. Mimari veya çalışma kuralında Agent.md'yi ve gerekiyorsa karar kaydını değiştir. Metin ile özet tutarlılığını inceleyen kişi doğrular.
-4. `python tools/docs.py sync` üç belgenin sonundaki görev özetlerini üretir. İşaretçiler arasını elle düzenleme. Üç çıktı ve görev kaydı birlikte commit edilir. Yalnız tarih veya sayaç değiştirmek yeterli olmaz.
-5. `python tools/docs.py check` güncelliği denetler. Yeni kayıtları ve üç belgeyi sahneledikten sonra `python tools/docs.py check --base develop` ile değişiklik kontrolünü de yap. PR'da hedef dalın birleşme tabanına karşı aynı kontrol koşar. CI kendisi commit atmaz.
+4. `docker compose run --rm docs sync` üç belgenin sonundaki görev özetlerini üretir. İşaretçiler arasını elle düzenleme. Üç çıktı ve görev kaydı birlikte commit edilir. Yalnız tarih veya sayaç değiştirmek yeterli olmaz.
+5. `docker compose run --rm docs check` güncelliği denetler. Yeni kayıtları ve üç belgeyi sahneledikten sonra `docker compose run --rm docs check --base develop` ile değişiklik kontrolünü de yap. PR'da hedef dalın birleşme tabanına karşı aynı kontrol koşar. CI kendisi commit atmaz.
+6. `docker compose run --rm docs status` ile adımları ve son kayıtları incele. Faz kapatırken `docker compose run --rm docs gate P0` komutunda ilgili fazı kullan. Tamamlanmış kayıtlar, [prova ve bağımsız inceleme](roadmap.md#kapanış-ve-kanıt) kanıtlarıyla birlikte değerlendirilir.
 
 Kapsamlı değişikliklerde kısa bir mimari karar kaydı ekle. `docs/adr/<görev>-<konu>.md` içinde bağlam, seçenekler, karar, gerekçe, güvenlik etkisi, geçiş ve geri alma bulunur. Üç kanalda aynı anda ortak kural değişecekse X görevi önce bu kararı ve sözleşmeyi birleştirir.
 
 ## 4. Mimari ve kod kalitesi
+
+### Docker ve merkezi log
+
+- Proje bağımlılıkları, derleyiciler, veri servisleri, simülatör ve testler Docker içinde çalışır. Ana makinede Git ve Docker Compose dışında proje aracı kurulmaz. Cihaz, imza veya üretici SDK'sı gerektiren çalışmaları uygun ortam sağlanana kadar ayrı raporla. Donanım kanıtını simülatörden çıkarma.
+- X ortak [Compose](compose.yaml) dosyasını, alanlar kendi Dockerfile ve kilitlerini yönetir. Yapı bağlamını ilgili dizinle sınırla. Kaynak ağacına sır, paket önbelleği veya veritabanı dosyası yazma. Ortak veri birimlerini test sıfırlaması için silme.
+- Servisler [izinli olay biçimine](roadmap.md#docker-hazırlığı) uyar. `trace_id` sunucuda rastgele üretilir. Kimlik, istek gövdesi, URL, hata metni, ödeme referansı ve sağlık ölçümü taşıma. Dış istemciden ham log alma. Merkezi log erişilemese bile iş sonucu ve yetki kararı aynı kalır. [Ağ ve kurtarma kurallarını](docs/adr/P0-X-docker-log.md) uygula.
 
 ### Sürüm yönetimi
 
@@ -87,7 +95,7 @@ Kapsamlı değişikliklerde kısa bir mimari karar kaydı ekle. `docs/adr/<göre
 | Sahip | İlk kurulumda üretilecek dosyalar ve kontroller |
 | --- | --- |
 | A | `apps/android/` altında `gradle/wrapper/gradle-wrapper.properties` ile Gradle dağıtımını ve sağlama toplamını, `gradle/libs.versions.toml` ile eklentileri ve kütüphaneleri sabitle. Bağımlılık kilitlemeyi etkinleştir, çözümlenen yapılandırmaların `gradle.lockfile` dosyalarını sakla. BOM kapsamındaki bileşenlere tek tek sürüm verme. |
-| B | `backend/global.json` içinde tam SDK sürümü, `rollForward` değeri `disable` ve `allowPrerelease` değeri `false` olsun. `backend/Directory.Packages.props` içinde merkezi NuGet sürümlerini, `backend/.config/dotnet-tools.json` içinde yerel EF aracını tut. `tests/api/` altındaki projelere aynı sürüm dosyasını açıkça içe aktar. İlk `dotnet restore --use-lock-file` sonrasında `packages.lock.json` dosyalarını kaydet. PostgreSQL kurulumunu `infra/api/` altında sabitle. |
+| B | `backend/global.json` içinde tam SDK sürümü, `rollForward` değeri `disable` ve `allowPrerelease` değeri `false` olsun. `backend/Directory.Packages.props` içinde merkezi NuGet sürümlerini, `backend/.config/dotnet-tools.json` içinde EF aracını tut. `tests/api/` projelerine aynı sürüm dosyasını açıkça içe aktar. İlk `dotnet restore --use-lock-file` sonrasında `packages.lock.json` dosyalarını kaydet. `infra/api/` içinde göç ve yedek adımlarını tanımla. Ortak `db` servisini kullan. |
 | C | `tools/watch-sim/` içinde Python sürümünü ve doğrudan/dolaylı paketleri tam sürümleriyle kaydet. `contracts/watch/` içine şema ve örneklerini koy. Fiziksel profil seçilirse `apps/watch/` altında SDK hedefini, derleme ayarlarını ve paket kilidini sakla. İmza anahtarı veya cihaz kimliği ekleme. |
 
 Sürüm kanıtında görev, ortam, çalıştırılan komut, beklenen değer, gözlenen değer ve sonuç bulunur. Sonuç `geçti`, `kaldı` veya gerekçesiyle `denenmedi` olur. Bir paketin yayımlanmış olması projede derlendiğini göstermez.
@@ -161,5 +169,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/003.md) · **planlandı** — Sürüm seçimi PRD'de, gerekçe docs/adr/P0-X-teknoloji-surumleri.md içinde. Alan sahipleri ilk kurulumda bağımlılıkları kilitler ve çözümlenen sürümleri kanıtlar.
+- [P0-X](docs/changes/P0-X/004.md) · **sürüyor** — Proje araçları Docker içinde çalışır. docs status görevleri ve bağımlılıkları, docs gate fazın kayıt durumunu JSON ile verir. Geçit yalnız izinli olayları işler. Ürün ve cihaz kanıtı ayrıca gerekir.
 <!-- /sync:X -->

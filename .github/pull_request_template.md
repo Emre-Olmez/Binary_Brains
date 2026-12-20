@@ -15,6 +15,7 @@
 
 - [ ] Alan sahibi ve sözleşme tüketicisi değişikliği gördü.
 - [ ] PRD, roadmap ve Agent etkisi değerlendirildi, görev kaydı ile üç çıktı güncellendi.
-- [ ] `python tools/docs.py check --base develop` ve ilgili testler geçti.
+- [ ] `docker compose run --rm docs check --base develop` ve ilgili testler geçti.
+- [ ] Altyapı değiştiyse `docker compose run --rm smoke` geçti. Faz kapanıyorsa adım kanıtları ve `docs gate` çıktısı eklendi.
 - [ ] Kişisel veri ve sır yok. Demo ile gerçek cihaz kanıtları ayrıldı.
 - [ ] Yetki, tekrar deneme, eşzamanlılık ve hata yolları incelendi.
