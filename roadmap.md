@@ -147,7 +147,7 @@ Her fazın ilk üç görevi paraleldir. **Hedef ve işlem** sütunundaki yollar 
 | P0-C.01 | [x] | `apps/watch/` içinde model, OS, SDK, imza uygunluğu, izinler, sensör ve çift yönlü mesaj tablosu | Her satırda üretici kaynağı veya gözlem ve `doğrulandı`, `desteklenmiyor` ya da `bilinmiyor` sonucu var. Koşullu profil kararı gösterilir. |
 | P0-C.02 | [x] | `contracts/watch/` altında kayıt ve ACK örnekleri. `tools/watch-sim/` içinde `python --version`, `python -m pip show jsonschema`, `Draft202012Validator.check_schema` ve `validate` | Şemalar ve örnekler geçer. Eksik revizyon, yanlış birim ve ters zaman aralığı reddedilir. |
 | P0-C.03 | [x] | `tools/watch-sim/` ve `tests/watch/` içinde aynı özeti gönder, ilk ACK'yi düşür, yeniden başlat. | Kayıt aynı oturum ve revizyonla gider. Doğru ACK yeniden gönderimi durdurur. Sahte ölçüm gerçek sağlık deposuna yazılmaz. |
-| P0-X.05 | [ ] | `tests/e2e/P0/` içinde [ortak senaryoyu](#ortak-senaryo) ve yalnız test verisini yeniden kurma yöntemini kaydet. | İki şema aynı süre, mesafe, UTC aralığı ve kaynağı ifade eder. Simülatör iki kez gönderir, telefon bir kez saklar. |
+| P0-X.05 | [x] | `tests/e2e/P0/` içinde [ortak senaryoyu](#ortak-senaryo) ve yalnız test verisini yeniden kurma yöntemini kaydet. | İki şema aynı süre, mesafe, UTC aralığı ve kaynağı ifade eder. Simülatör iki kez gönderir, telefon bir kez saklar. |
 | P0-X.06 | [x] | Boş deneme ortamında kurulum, şema, erişim ve log testlerini birleştir. | Temiz kurulum tekrarlanır. API'den gelen güvenli olay ile altyapı deneme olayı ayrı kanıtlanır. |
 
 **Bekleyen indirme · P0-A.03** — 20 Aralık 2026'da internet yavaş olduğu için emülatör indirmeleri ürün sahibinin kararıyla ertelendi. Bağlantı düzelince buradan devam edilir. Derleme, Lint ve birim testleri geçti. Cihaz provası `denenmedi`.
@@ -328,5 +328,5 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/008.md) · **sürüyor** — P0-X.06 tamam. P0-X.05 için aynı özet iki kez teslim edildi. Telefon kuyruğu ve ACK dönüşü A dalındaki testleri bekliyor.
+- [P0-X](docs/changes/P0-X/009.md) · **sürüyor** — P0-X.05 ve P0-X.06 tamam. P0-X'in kapanması P0-A.03 emülatör provasını bekliyor. İndirme yavaş internet nedeniyle ertelendi. Ardından faz provası birleşik sürümde tekrarlanır.
 <!-- /sync:X -->

@@ -171,5 +171,5 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/008.md) · **sürüyor** — tests/e2e/P0/verify.ps1 teslim JSON'unu kapsayıcı içinde yazar. PowerShell 5.1 boru hattı JSON başına BOM ekleyebildiği için veri ana makineden geçirilmez.
+- [P0-X](docs/changes/P0-X/009.md) · **sürüyor** — verify.ps1 android aşaması JUnit raporunda iki Android düzeyini arar ve telefonun ACK'sini simülatöre geri verir. Aynı anda ikinci bir Gradle koşusu başlatılmaz.
 <!-- /sync:X -->

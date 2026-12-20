@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 import sys
+import xml.etree.ElementTree as ET
 
 
 EXPECTED = {
@@ -29,6 +30,21 @@ def check_ack(ack):
     require_equal(ack, {**expected, "status": "stored"}, "ACK")
 
 
+def check_phone_report(report):
+    # One run on each end of the supported Android range, API 24 and 37.
+    cases = [case for case in ET.fromstring(report).iter("testcase")
+             if case.get("name", "").startswith("offlineRetryAfterReopen")]
+    if len(cases) != 2 or any(len(case) for case in cases):
+        raise ValueError("Phone delivery test must pass on both Android levels")
+
+
+def check_closed(before, after, extra):
+    require_equal(before, {"pending": 1, "delivered": 0, "attempts": 2}, "outbox before ACK")
+    require_equal(after, {"pending": 0, "delivered": 1, "attempts": 2}, "outbox after ACK")
+    if extra.strip():
+        raise ValueError("Simulator sent the activity again after the phone ACK")
+
+
 def load(path):
     return Path(path).read_text(encoding="utf-8")
 
@@ -36,11 +52,18 @@ def load(path):
 def validate(stage):
     from jsonschema import Draft202012Validator
 
+    if stage == "closed":
+        before, after = (json.loads(load(f"/state/{name}.json")) for name in ("before", "after"))
+        check_closed(before, after, load("/state/extra.json"))
+        print("OK phone ACK clears the simulator outbox / no further retry")
+        return
     if stage == "ack":
+        # The test writes this file only after receiving both injected deliveries.
+        check_phone_report(load("/state/phone.xml"))
         ack = json.loads(load("/state/stored.json"))
         check_ack(ack)
         Draft202012Validator(json.loads(load("/watch/ack-v1.schema.json"))).validate(ack)
-        print("OK Android ACK matches watch schema, session and revision")
+        print("OK Android tests on two API levels / ACK matches watch schema, session and revision")
         return
 
     spec = json.loads(load("/http/openapi.yaml"))

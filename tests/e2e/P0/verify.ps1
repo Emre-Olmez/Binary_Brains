@@ -1,6 +1,6 @@
 param(
-    [ValidateSet('all','contracts','api')] [string] $Stage = 'all',
-    [string] $ApiRoot, [string] $WatchRoot
+    [ValidateSet('all','contracts','android','api')] [string] $Stage = 'all',
+    [string] $ApiRoot, [string] $WatchRoot, [string] $AndroidRoot
 )
 
 $ErrorActionPreference = 'Stop'
@@ -11,11 +11,28 @@ function Get-SourceRoot([string] $Path) {
 }
 $api = Get-SourceRoot $ApiRoot
 $watch = Get-SourceRoot $WatchRoot
+$android = Get-SourceRoot $AndroidRoot
+$phoneCompose = "$android/apps/android/compose.yaml"
+if ($Stage -in 'all','android' -and !(Test-Path -LiteralPath $phoneCompose)) {
+    throw "Android project not found in $android. Set -AndroidRoot."
+}
 $run = 'bb-p0-' + [guid]::NewGuid().ToString('N').Substring(0,12)
 
 function Invoke-Container {
     & docker @args
     if ($LASTEXITCODE -ne 0) { throw "P0 Docker step failed ($LASTEXITCODE)" }
+}
+
+function Test-Phone([string] $image, [string] $state, [string[]] $volumes) {
+    # The Android project keeps its own Gradle caches. Only /p0 belongs to this run.
+    $compose = @('compose', '-f', $phoneCompose)
+    Invoke-Container @compose build --quiet android
+    # --rerun prevents a cached result. The report shows which tests really ran.
+    Invoke-Container @compose run --rm -T -v "${state}:/p0" --entrypoint sh android -c 'sh ./gradlew --no-daemon --console plain :app:testDebugUnitTest --rerun --tests dev.binarybrains.InboxTest && cp app/build/test-results/testDebugUnitTest/TEST-dev.binarybrains.InboxTest.xml /p0/phone.xml'
+    Invoke-Container run --rm @volumes --entrypoint python $image /check/scenario.py ack
+    # Return the phone's own ACK. The simulator must stop retrying afterwards.
+    Invoke-Container run --rm @volumes --entrypoint sh $image -c 'cd /workspace && sim=tools/watch-sim/cli.py && python $sim status > /state/before.json && python $sim ack /state/stored.json && python $sim status > /state/after.json && python $sim send > /state/extra.json'
+    Invoke-Container run --rm @volumes --entrypoint python $image /check/scenario.py closed
 }
 
 function Test-Deliveries {
@@ -26,8 +43,10 @@ function Test-Deliveries {
     Invoke-Container build -q -t $image -f "$watch/tools/watch-sim/Dockerfile" $watch
     Invoke-Container volume create $state
     try {
-        Invoke-Container run --rm $image test
-        Invoke-Container run --rm @volumes --entrypoint python $image /check/scenario.py contracts
+        if ($Stage -ne 'android') {
+            Invoke-Container run --rm $image test
+            Invoke-Container run --rm @volumes --entrypoint python $image /check/scenario.py contracts
+        }
         Invoke-Container run --rm @volumes $image enqueue
         # Each delivery starts in a fresh process. Deliberately drop the first ACK.
         foreach ($attempt in @('first','retry')) {
@@ -35,6 +54,7 @@ function Test-Deliveries {
             Invoke-Container run --rm @volumes --entrypoint sh $image -c 'python tools/watch-sim/cli.py send > /state/$1.json' sh $attempt
         }
         Invoke-Container run --rm @volumes --entrypoint python $image /check/scenario.py deliveries
+        if ($Stage -ne 'contracts') { Test-Phone $image $state $volumes }
     } finally {
         Invoke-Container volume rm $state
         Invoke-Container image rm $image
