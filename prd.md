@@ -179,7 +179,7 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 
 <!-- sync:C -->
 - [P0-C](docs/changes/P0-C/001.md) · **tamamlandı** — FR-01 ve AC-15 için saat v1 demo kaydı ve ACK doğrulandı. Gerçek saat, imza ve izinler denenmedi. Telefon kuyruğu ve uygulama entegrasyonu A ve X kanıtı gerektirir.
-- [P1-C](docs/changes/P1-C/001.md) · **sürüyor** — FR-01, AC-07 ve AC-15 için simülatörde başlat, duraklat, sürdür, bitir ve eşleşen ACK'ye kadar aynı revizyonla yeniden gönderim çalışıyor. P0-X açık. Gerçek telefon, API ve fiziksel saat ile doğrulama denenmedi.
+- [P1-C](docs/changes/P1-C/002.md) · **sürüyor** — FR-01, AC-07 ve AC-15 için oturum akışının telefon provasında enqueue yerine kullanılabildiği gösterildi. P0-X açık. Gerçek telefon kuyruğu, API ve fiziksel saat ile P1-C.02 provası denenmedi.
 <!-- /sync:C -->
 
 ### X · Entegrasyon
