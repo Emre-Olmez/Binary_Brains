@@ -27,7 +27,22 @@ class DocumentTests(unittest.TestCase):
         override = patch.object(docs, "ROOT", self.root)
         override.start()
         self.addCleanup(override.stop)
+        # The fixture has no change records, so no step may start as checked.
+        roadmap = self.root / "roadmap.md"
+        roadmap.write_text(re.sub(r"^(\| P[0-9]+-[^|\s]+ \| )\[x\]", r"\1[ ]",
+                                  docs.read(roadmap), flags=re.MULTILINE), encoding="utf-8")
         self.run_tool("sync")
+
+    def mark(self, key, value):
+        path = self.root / "roadmap.md"
+        text, count = re.subn(rf"^\| {re.escape(key)} \| [^|]*? \|", f"| {key} | {value} |",
+                              docs.read(path), flags=re.MULTILINE)
+        self.assertEqual(1, count)
+        path.write_text(text, encoding="utf-8")
+
+    def row(self, key):
+        return re.search(rf"^\| {re.escape(key)} \| ([^|]*?) \|",
+                         docs.read(self.root / "roadmap.md"), re.MULTILINE).group(1)
 
     def run_tool(self, command, **options):
         with redirect_stdout(StringIO()) as output:
@@ -78,6 +93,8 @@ class DocumentTests(unittest.TestCase):
         self.assertEqual("docs/changes/P0-X/002.md", tasks["P0-X"]["record"])
         self.assertIn("P0-X.01", tasks["P0-X"]["steps"])
         self.assertIn("P0-X.05", tasks["P0-X"]["steps"])
+        self.assertEqual([], tasks["P0-X"]["done_steps"])
+        self.assertEqual("P0-X.01", tasks["P0-X"]["next_step"])
         self.assertEqual(phases["P0"], self.gate("P0", 1))
 
     def test_gate_requires_all_lanes_and_previous_phases(self):
@@ -97,6 +114,55 @@ class DocumentTests(unittest.TestCase):
         self.assertEqual([], blocked["open_tasks"])
         self.assertEqual(["P0-C"], blocked["x_blockers"])
         self.assertFalse(blocked["complete"])
+
+    def test_task_marks_follow_latest_record(self):
+        self.assertEqual("[ ]", self.row("P0-A"))
+        self.record("P0-A", state="tamamlandı")
+        self.assertEqual("[x]", self.row("P0-A"))
+        self.run_tool("check")
+        self.record("P0-A", state="engelli")
+        self.assertEqual("[ ]", self.row("P0-A"))
+        self.mark("P0-B", "[x]")
+        with self.assertRaisesRegex(docs.DocError, "roadmap.md"):
+            self.run_tool("check")
+        self.run_tool("sync")
+        self.assertEqual("[ ]", self.row("P0-B"))
+
+    def test_step_marks_report_next_open_step(self):
+        self.record("P0-B")
+        self.mark("P0-B.01", "[x]")
+        self.mark("P0-B.03", "[x]")
+        self.run_tool("check")
+        task = json.loads(self.run_tool("status"))["phases"]["P0"]["tasks"]["P0-B"]
+        self.assertEqual(["P0-B.01", "P0-B.03"], task["done_steps"])
+        self.assertEqual("P0-B.02", task["next_step"])
+        for step in task["steps"]:
+            self.mark(step, "[x]")
+        task = json.loads(self.run_tool("status"))["phases"]["P0"]["tasks"]["P0-B"]
+        self.assertIsNone(task["next_step"])
+        self.assertEqual("sürüyor", task["state"])
+
+    def test_checked_step_requires_task_record(self):
+        self.mark("P0-C.01", "[x]")
+        with self.assertRaisesRegex(docs.DocError, "P0-C.01: işaretli adım"):
+            self.run_tool("check")
+        self.record("P0-C")
+        self.run_tool("check")
+
+    def test_invalid_marks_are_rejected(self):
+        path = self.root / "roadmap.md"
+        text = docs.read(path)
+        for key, bad in (("P0-A.01", "[X]"), ("P0-A.01", "x"), ("P0-A", "[v]")):
+            with self.subTest(key=key, bad=bad):
+                self.mark(key, bad)
+                with self.assertRaisesRegex(docs.DocError, "Bitti"):
+                    self.run_tool("sync")
+                path.write_text(text, encoding="utf-8")
+        missing = text.replace("| P0-A.01 | [ ] | ", "| P0-A.01 | ")
+        path.write_text(missing, encoding="utf-8")
+        with self.assertRaisesRegex(docs.DocError, "Bitti"):
+            self.run_tool("sync")
+        self.assertEqual(missing, docs.read(path))
 
     def test_gate_rejects_unknown_phase(self):
         with self.assertRaisesRegex(docs.DocError, "Bilinmeyen faz"):

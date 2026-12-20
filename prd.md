@@ -183,5 +183,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/004.md) · **sürüyor** — Docker geliştirme ortamı ve sınırlı merkezi olay sözleşmesi eklendi. AC-10, AC-14 ve AC-16 için API kesinti ve veri ayrımı testleri ürün tesliminde doğrulanacak.
+- [P0-X](docs/changes/P0-X/005.md) · **sürüyor** — Ürün davranışı, FR ve AC satırları değişmedi. Bitti sütunu yalnız teslim durumunu gösterir. Kabul senaryoları çalıştırılmadı.
 <!-- /sync:X -->
