@@ -77,6 +77,7 @@ public sealed class DemoStore
     List<Donation> donations = [];
     Dictionary<string, object> replies = [];
     int seq;
+    const string SeedDonor = "seed-community";
 
     public DemoStore() => Reset();
 
@@ -104,7 +105,9 @@ public sealed class DemoStore
             events.Add(new Event("event-b", "ngo-b", "Kitap için pedal",
                 "Köy okullarına kitap götürmek için 30 km bisiklet.", "cycling", 30_000,
                 today, today.AddDays(14), "Uzaktan katılım"));
-            sponsorships.Add(new Sponsorship("sp-1", "event-a", "company-a", 50_000, DateTime.UtcNow));
+            sponsorships.Add(new Sponsorship("sp-1", "event-a", "company-a", 50_000, DateTime.UtcNow.AddDays(-1)));
+            // Labelled synthetic history so the jury flow closes at 1.000 puan → 100 TL.
+            donations.Add(new Donation("don-seed", SeedDonor, "event-a", "ngo-a", 970, 970 * Demo.KurusPerPoint, DateTime.UtcNow.AddHours(-20)));
             requests.Add(new SponsorRequest("rq-1", "event-b", "ngo-b", "company-a", 30_000,
                 "Kitap kampanyamıza sponsor olur musunuz?", "pending", DateTime.UtcNow));
         }
@@ -316,7 +319,8 @@ public sealed class DemoStore
                         requests = requests.Where(r => r.NgoId == a.Id).OrderByDescending(r => r.At)
                             .Select(r => new { r.Id, Event = Get(r.EventId).Title, Company = NameOf(r.CompanyId), r.AmountKurus, r.Status }),
                         donations = donations.Where(d => d.NgoId == a.Id).OrderByDescending(d => d.At)
-                            .Select(d => new { Event = Get(d.EventId).Title, d.Points, d.AmountKurus, d.At }),
+                            .Select(d => new { Event = Get(d.EventId).Title, d.Points, d.AmountKurus, d.At,
+                                Label = d.UserId == SeedDonor ? "önceki katılımcılar · kurgusal" : null }),
                         totals = new
                         {
                             PledgedKurus = mine.Sum(e => Pledged(e.Id)),
