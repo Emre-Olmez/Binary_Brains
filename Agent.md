@@ -153,7 +153,7 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 
 <!-- sync:A -->
 - [P0-A](docs/changes/P0-A/001.md) · **sürüyor** — Android araçları Docker içinde çalışır. Bağımlılık kilidi zorunludur. Sahte sunucu uygulama içindedir ve her açılışta bağlantısı kapalıdır. WorkManager ile arka plan gönderimi gerçek API ile P1-A'ya kaldı.
-- [P1-A](docs/changes/P1-A/001.md) · **sürüyor** — demo derlemesi dev.binarybrains.rota paketini ve yalnız yerel HTTP erişimini kullanır. Hesap başına tek bekleyen komut ilk anahtarıyla tekrar denenir. P0 debug kuyruğu ayrı kalır.
+- [P1-A](docs/changes/P1-A/002.md) · **sürüyor** — Rota, Compose ve bellekteki sentetik verilerle çalışır. İnternet izni ve USB tüneli gerekmez. Web oturumu bağımsızdır. P0 debug uygulaması ayrıdır.
 <!-- /sync:A -->
 
 ### B · Backend

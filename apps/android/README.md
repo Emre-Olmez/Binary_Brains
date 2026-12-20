@@ -22,31 +22,21 @@ Konteynerin çalışma dizini `/workspace/apps/android`. İmaj ve Gradle dağıt
 
 Yalnız demo hesabı ve yerel örnekler vardır. P0'da gerçek oturum, ücret, ödeme, hareket eşleştirme, puan hesabı ve gerçek saat desteği yoktur.
 
-## Rota · katılımcı demosu
+## Rota · çevrimdışı katılımcı demosu
 
-`demo` derlemesi Android 7 ve sonrası için ayrı bir Compose uygulamasıdır. Paket adı `dev.binarybrains.rota`. Normal `debug` derlemesi P0 kuyruk provasını açmaya devam eder. Bu demo, `claude/demo-mvp` dalının `f140e37` sürümündeki bellek içi sunucuyu kullanır. Sunucu yeniden başladığında örnek veriler sıfırlanır. Yalnızca sentetik hesaplarla çalıştır.
+`demo` ayrı bir Jetpack Compose uygulamasıdır. Paket adı `dev.binarybrains.rota`. Normal `debug` derlemesi P0 kuyruk provasını açar. Rota örnek verileri uygulama belleğinde tutar. Yeni süreç ilk kullanımda başlar. Web paneli ile veri paylaşılmaz. Sunucu, internet, USB tüneli ve konum izni gerekmez.
 
-Sunucunun bulunduğu çalışma ağacında imajı derle. Sunucu zaten açıksa bu adımı atla.
-
-~~~sh
-docker build --pull=false -f infra/api/Dockerfile -t bb-demo-api:f140e37 .
-docker run -d --rm --name bb-demo-mvp -p 127.0.0.1:8090:8080 -e ASPNETCORE_ENVIRONMENT=Demo -e ASPNETCORE_HTTP_PORTS=8080 bb-demo-api:f140e37 dotnet Api/bin/Release/net10.0/Api.dll
-~~~
-
-Android dalının depo kökünde PowerShell ile çalıştır. Docker içinde oluşturulan geçici geliştirme imzası yeniden kurulumlar için yerel birimde kalır. Fiziksel cihaza erişim için önceden hazır ADB kullanılır.
+Depo kökünde PowerShell ile çalıştır. Geliştirme imzası yerel Docker biriminde kalır. Kurulum için önceden hazır ADB kullanılır.
 
 ~~~powershell
 docker compose -f apps/android/compose.yaml build android
 docker compose -f apps/android/compose.yaml run --rm -v bb-rota-debug:/root/.android android :app:assembleDemo :app:lintDemo :app:testDebugUnitTest
 $dir = New-Item -ItemType Directory -Force -Path apps/android/build/rota
-docker run --rm --network none -v bb-android_app-build:/build:ro -v "$($dir.FullName):/out" --entrypoint cp bb-android-android /build/outputs/apk/demo/app-demo.apk /out/Rota.apk
-adb -d reverse tcp:8090 tcp:8090
-adb -d install -r apps/android/build/rota/Rota.apk
+docker run --rm --network none -v bb-android_app-build:/build:ro -v "$($dir.FullName):/out" --entrypoint cp bb-android-android /build/outputs/apk/demo/app-demo.apk /out/Rota-UI.apk
+adb -d install -r apps/android/build/rota/Rota-UI.apk
 adb -d shell am start -n dev.binarybrains.rota/dev.binarybrains.rota.RotaActivity
 ~~~
 
-USB yeniden bağlandığında `adb -d reverse tcp:8090 tcp:8090` komutunu tekrarla. Açık HTTP yalnız `127.0.0.1` için etkin. Ayşe veya Mert hesabından etkinliğe katıl, etkinlik kartından mesafe kaydet ve puan bağışını onayla. Bağış görünümü için [STK panelini](http://localhost:8090/?as=ngo-a) yenile. Yeni etkinlikler için uygulamada Yenile düğmesini kullan. Onaylanmamış bir komut yalnız ilgili hesabın tekrar deneme düğmesiyle, aynı anahtarla gönderilir. Demo sunucusu sıfırlanırsa eski tekrar anahtarları da unutulur.
+İlk kullanımda Burdur Gölü etkinliğine katıl ve 3 km kaydet. 30 puanı seçip 3 TL karşılığını kontrol et. Onayı iptal edersen bakiye aynı kalmalı. Onaydan sonra etkinlik toplamı 100 TL, bakiye 0 puan olmalı. Geçmişte bir aktivite ve bir bağış görünmeli. Üstteki Demo menüsünden hesabı veya örnek senaryoyu değiştir. Senaryo yüklemek denemeyi sıfırlar.
 
-`tests/android/rota/` testleri normal debug birim testleriyle çalışır. İki imajı ve önbellekleri yukarıdaki adımlarla hazırladıktan sonra depo kökünde `./tests/android/rota-integration/run.ps1` ile kapalı ağda tek kullanımlık sunucu üzerinde tekrar, ret ve hesap ayrımı denemelerini çalıştır. Aynı Docker birimlerini kullanan Gradle görevlerini sırayla çalıştır.
-
-Test bittiğinde bağlantıyı kaldırmak için `adb -d reverse --remove tcp:8090` kullanılabilir. `docker stop bb-demo-mvp` bellek içi oturumu sonlandırır.
+`tests/android/rota/` normal debug birim testlerine dahildir. `tests/android/rota-integration/` önceki sunucu istemcisini ayrı sınar. Bu betik çevrimdışı arayüzü doğrulamaz. Aynı Docker birimlerini kullanan Gradle görevlerini sırayla çalıştır.

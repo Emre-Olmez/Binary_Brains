@@ -28,7 +28,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import dev.binarybrains.R
 
 private val Pine = Color(0xFF103E36)
 private val Green = Color(0xFF14634F)
@@ -39,26 +46,21 @@ private val Bold = FontWeight.Bold
 private val Round = RoundedCornerShape(22.dp)
 
 class RotaActivity : ComponentActivity() {
-    private val model by viewModels<RotaModel>()
+    private val model by viewModels<LocalDemo>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val state by model.state.collectAsStateWithLifecycle()
             MaterialTheme(colorScheme = lightColorScheme(
                 primary = Green, background = Mist, surface = Color.White, onSurface = Pine,
                 secondaryContainer = Lime, onSecondaryContainer = Pine, onBackground = Pine
             )) {
-                key(state.account) { Rota(state, model) }
+                key(model.account, model.scene) { Rota(model) }
             }
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        model.refresh()
-    }
 }
 
 private val tabs = listOf("Bugün", "Etkinlikler", "Geçmiş")
@@ -92,225 +94,330 @@ private fun Glyph(icon: Int, ink: Color, description: String? = null) {
 }
 
 @Composable
-private fun Rota(state: Screen, model: RotaModel) {
+private fun Rota(model: LocalDemo) {
     var page by rememberSaveable { mutableIntStateOf(0) }
-    var accountMenu by remember { mutableStateOf(false) }
-    var input by remember { mutableStateOf<Pair<Event, Boolean>?>(null) }
-    val view = state.dashboard
-    val enabled = !state.busy && !state.offline && state.pending == null
+    var detail by rememberSaveable { mutableStateOf("") }
+    var mode by rememberSaveable { mutableStateOf("") }
+    var selected by rememberSaveable { mutableStateOf("") }
+    var notice by rememberSaveable { mutableStateOf("") }
+    var segment by rememberSaveable { mutableIntStateOf(0) }
+    var scene by rememberSaveable { mutableIntStateOf(0) }
+    val events = model.events()
+    val mine = events.filter { it.joined }
+    val list = rememberLazyListState()
+    val detailList = rememberLazyListState()
+    val historyList = rememberLazyListState()
+    val today = rememberLazyListState()
+    val scenes = listOf("İlk kullanım", "Aktif", "Bağış sonrası", "Sponsor bekliyor", "Boş ekran")
+    fun navigate(next: Int) {
+        page = next
+        detail = ""
+        segment = 0
+        mode = ""
+        notice = ""
+    }
+    fun act(id: String, action: String) {
+        selected = id
+        if (action == "detail") {
+            detail = id
+            notice = ""
+        } else if (action == "history") navigate(2)
+        else mode = action
+    }
+    BackHandler(detail.isNotEmpty() || page != 0) {
+        if (detail.isNotEmpty()) detail = "" else navigate(0)
+    }
     Scaffold(
         topBar = {
-            Row(Modifier.statusBarsPadding().fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Glyph(4, Green)
-                Text(" rota", fontSize = 27.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
-                Spacer(Modifier.weight(1f))
-                Box {
-                    TextButton({ accountMenu = true }, enabled = !state.busy) {
-                        Text(if (state.account == "user-ayse") "Ayşe  ·  Demo ▾" else "Mert  ·  Demo ▾")
-                    }
-                    DropdownMenu(accountMenu, { accountMenu = false }) {
-                        DropdownMenuItem(
-                            text = { Text(if (state.account == "user-ayse") "Mert’e geç" else "Ayşe’ye geç") },
-                            onClick = { accountMenu = false; model.switchAccount() }
-                        )
-                    }
+                if (detail.isNotEmpty()) TextButton({ detail = "" }) { Text("←  Geri", fontSize = 16.sp) }
+                else {
+                    Box(Modifier.background(Pine, RoundedCornerShape(11.dp)).padding(5.dp)) { Glyph(4, Lime) }
+                    Text(" rota", fontSize = 28.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
                 }
-                IconButton(model::refresh, enabled = !state.busy) { Glyph(3, Green, "Yenile") }
+                Spacer(Modifier.weight(1f))
+                TextButton({ mode = "menu" }) {
+                    Text(model.name + "  ·  Demo  ▾", fontSize = 14.sp, color = Green)
+                }
             }
         },
         bottomBar = {
-            NavigationBar(containerColor = Color.White) {
+            if (detail.isEmpty()) NavigationBar(containerColor = Color.White) {
                 tabs.forEachIndexed { index, label ->
-                    NavigationBarItem(selected = page == index, onClick = { page = index },
+                    NavigationBarItem(page == index, { navigate(index) },
                         icon = { Glyph(index, if (page == index) Pine else Grey) },
-                        label = { Text(label, fontWeight = Bold) })
+                        label = { Text(label, fontWeight = if (page == index) Bold else FontWeight.Medium) })
                 }
             }
         }
     ) { insets ->
-        key(page) {
-            LazyColumn(Modifier.fillMaxSize().padding(insets),
-                contentPadding = PaddingValues(20.dp, 8.dp, 20.dp, 26.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                if (state.busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-                if (state.offline || state.pending != null || state.notice != null) item {
-                    Surface(shape = RoundedCornerShape(16.dp), color = if (state.offline || state.pending != null)
-                        Color(0xFFFFEACA) else Color(0xFFE1F4D8)) {
-                        Column(Modifier.fillMaxWidth().padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
-                            state.notice?.let { Text(it, fontWeight = Bold) }
-                            if (state.offline) Text("Veriler güncel değil. USB bağlantısını ve demo sunucusunu kontrol et.")
-                            val pending = state.pending
-                            if (pending != null) {
-                                Text("Son işlem doğrulanamadı. Aynı işlemi yeniden deneyebilirsin.")
-                                TextButton({ model.submit(pending) }, enabled = !state.busy) { Text("Tekrar dene") }
-                            } else if (state.offline) {
-                                TextButton(model::refresh, enabled = !state.busy) { Text("Yenile") }
-                            }
+        val state = when {
+            detail.isNotEmpty() -> detailList
+            page == 0 -> today
+            page == 1 -> list
+            else -> historyList
+        }
+        LazyColumn(Modifier.fillMaxSize().padding(insets), state = state,
+            contentPadding = PaddingValues(18.dp, 8.dp, 18.dp, 26.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (notice.isNotBlank()) item {
+                Text(notice, Modifier.fillMaxWidth().background(Color(0xFFE0F2D4), RoundedCornerShape(14.dp))
+                    .padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite }, fontWeight = Bold)
+            }
+            if (detail.isNotEmpty()) {
+                val e = events.firstOrNull { it.id == detail }
+                if (e != null) item { EventPanel(e, true, true, ::act) }
+                return@LazyColumn
+            }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(if (page == 0) "Merhaba, " + model.name else tabs[page],
+                        Modifier.semantics { heading() }, fontSize = 29.sp, lineHeight = 35.sp,
+                        fontWeight = Bold, letterSpacing = (-0.9).sp)
+                    Text(when {
+                        page == 1 -> "Sana yakın bir amaç seç."
+                        page == 2 -> "Hareketlerin ve katkıların"
+                        mine.isEmpty() -> "Bir etkinliğe katıl, hareket ettikçe destek ol."
+                        else -> "Hedeflerine adım adım yaklaşıyorsun."
+                    }, color = Grey, fontSize = 15.sp, lineHeight = 21.sp)
+                }
+            }
+            if (page != 0) item {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val labels = if (page == 1) listOf("Keşfet", "Katıldıklarım")
+                        else listOf("Tümü", "Aktiviteler", "Bağışlar")
+                    labels.forEachIndexed { i, t ->
+                        FilterChip(segment == i, { segment = i }, { Text(t, fontSize = 13.sp) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Lime))
+                    }
+                }
+            }
+            if (page == 2) {
+                val records = model.history().filter { segment == 0 || it.donated == (segment == 2) }
+                if (records.isEmpty()) item {
+                    Text("İlk kaydın burada görünecek.", color = Grey)
+                    TextButton({ navigate(1) }) { Text("Etkinlikleri keşfet  →") }
+                }
+                items(records) { item ->
+                    Surface(shape = Round, color = Color.White) {
+                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text(item.at, color = Grey, fontSize = 13.sp)
+                            Text(item.title, fontSize = 18.sp, fontWeight = Bold)
+                            Text(item.detail, fontSize = 14.sp, color = Grey)
+                            Text(if (item.donated) "${item.points} puan bağışladın" else "+${item.points} puan kazandın",
+                                fontWeight = Bold, color = Green)
                         }
                     }
                 }
-                if (view == null) return@LazyColumn
-                item {
-                    Text(if (page == 0) "Merhaba, " + view.name.substringBefore(' ') else tabs[page],
-                        Modifier.semantics { heading() }, fontWeight = Bold, fontSize = 28.sp,
-                        lineHeight = 34.sp, letterSpacing = (-0.7).sp)
-                }
-                if (page == 2) {
-                    if (view.history.isEmpty()) item { Text("Aktivite ve bağışların burada görünecek.", color = Grey) }
-                    items(view.history) { entry -> History(entry) }
-                } else {
-                    val joined = view.events.filter { it.joined }
-                    if (page == 0) {
-                        item { Summary(view.events) }
-                        item { Text(if (joined.isEmpty()) "İlk etkinliğini seç" else "Etkinliklerim",
-                            fontSize = 21.sp, fontWeight = Bold) }
-                    }
-                    val events = if (page == 0 && joined.isNotEmpty()) joined else view.events
-                    if (events.isEmpty()) item { Text("Şu anda etkinlik yok.") }
-                    items(events, key = { it.id }) { event ->
-                        EventCard(event, enabled, join = { model.submit(Command.join(event.id)) },
-                            record = { input = event to false }, donate = { input = event to true })
-                    }
-                    if (page == 0) item {
-                        TextButton({ page = 1 }, Modifier.fillMaxWidth()) { Text("Tüm etkinlikleri gör  →") }
-                    }
-                }
-            }
-        }
-    }
-    input?.let { (event, donation) ->
-        AmountDialog(event, donation, enabled, dismiss = { input = null }) {
-            input = null
-            model.submit(it)
-        }
-    }
-}
-
-@Composable
-private fun Summary(events: List<Event>) {
-    Box(Modifier.fillMaxWidth().clip(Round).background(Pine)) {
-        Canvas(Modifier.matchParentSize()) {
-            val w = size.width
-            val h = size.height
-            drawCircle(Lime, w * .075f, Offset(w * .81f, h * .27f))
-            fun hill(color: Long, vararg p: Float) {
-                drawPath(Path().apply {
-                    moveTo(0f, h)
-                    for (i in p.indices step 2) lineTo(w * p[i], h * p[i+1])
-                    lineTo(w, h); close()
-                }, Color(color))
-            }
-            hill(0xFF338469, .42f,.8f, .73f,.30f, .84f,.45f, 1f,.17f)
-            hill(0xFF216551, .32f,.9f, .67f,.52f, .82f,.60f, 1f,.39f)
-            hill(0xFF154D43, 0f,.68f, .48f,.57f, .76f,.72f, 1f,.53f)
-        }
-        Column(Modifier.fillMaxWidth().padding(21.dp)) {
-            Text("Bağışlanabilir puan", color = Color.White, fontSize = 14.sp)
-            Text(events.sumOf { it.available }.toString(), color = Lime,
-                fontWeight = FontWeight.Black, fontSize = 48.sp, lineHeight = 57.sp)
-            Spacer(Modifier.height(18.dp))
-            Row {
-                Metric("Mesafe", km(events.sumOf { it.progress }) + " km")
-                Metric("Kazanılan", events.sumOf { it.earned }.toString())
-                Metric("Bağışlanan", events.sumOf { it.given }.toString())
-            }
-        }
-    }
-}
-
-@Composable
-private fun RowScope.Metric(label: String, value: String) {
-    Column(Modifier.weight(1f)) {
-        Text(label, color = Color(0xFFD0EBE1), fontSize = 12.sp)
-        Text(value, color = Color.White, fontSize = 17.sp, fontWeight = Bold)
-    }
-}
-
-@Composable
-private fun EventCard(event: Event, enabled: Boolean, join: () -> Unit, record: () -> Unit, donate: () -> Unit) {
-    val sport = when (event.sport) { "running" -> "Koşu"; "cycling" -> "Bisiklet"; else -> "Yürüyüş" }
-    Surface(shape = Round, color = Color.White) {
-        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(sport, Modifier.background(if (sport == "Bisiklet") Color(0xFFDCEBFF) else Lime, Round)
-                    .padding(12.dp, 5.dp), color = Pine, fontSize = 13.sp, fontWeight = Bold)
-                Spacer(Modifier.width(10.dp))
-                Text("${km(event.goal)} km  ·  ${event.rate} puan/km", color = Grey, fontSize = 13.sp)
-            }
-            Column {
-                Text(event.title, Modifier.semantics { heading() }, fontSize = 21.sp, fontWeight = Bold,
-                    lineHeight = 27.sp)
-                Text(event.ngo, fontSize = 14.sp, color = Green, fontWeight = FontWeight.SemiBold)
-            }
-            if (!event.joined && event.description.isNotBlank()) Text(event.description, color = Grey, fontSize = 15.sp)
-            if (event.joined) {
-                LinearProgressIndicator(progress = { event.progress.toFloat() / event.goal.coerceAtLeast(1) },
-                    modifier = Modifier.fillMaxWidth().height(8.dp), color = Green, trackColor = Mist)
-                Text("${km(event.progress)} / ${km(event.goal)} km  ·  ${event.available} puan hazır", fontWeight = Bold)
-            }
-            Text(listOf(event.place, "Bitiş ${event.end}", "${event.participants} kişi")
-                .filter(String::isNotBlank).joinToString("  ·  "), fontSize = 13.sp, lineHeight = 18.sp, color = Grey)
-            Text(if (event.sponsors.isEmpty()) "Sponsor bekleniyor" else "Sponsor  ·  " + event.sponsors.joinToString(),
-                color = Grey, fontSize = 13.sp, lineHeight = 18.sp)
-            val button = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            if (!event.joined) {
-                Button(join, button, enabled = enabled) { Text("Etkinliğe katıl", fontWeight = Bold) }
             } else {
-                if (event.progress < event.goal) {
-                    Button(record, button, enabled = enabled) { Text("Mesafe kaydet", fontWeight = Bold) }
-                } else Text("Hedefi tamamladın!", color = Green, fontWeight = Bold)
-                if (event.available > 0) {
-                    OutlinedButton(donate, button, enabled = enabled) { Text("Puan bağışla") }
+                val shown = when {
+                    page == 0 && mine.isNotEmpty() -> mine
+                    page == 0 -> events.take(1)
+                    segment == 1 -> mine
+                    else -> events
+                }
+                if (shown.isEmpty()) item {
+                    Text(if (events.isEmpty()) "Henüz etkinlik yok." else "Henüz bir etkinliğe katılmadın.", color = Grey)
+                    if (segment == 1) TextButton({ segment = 0 }) { Text("Etkinlikleri keşfet") }
+                }
+                items(shown, key = { it.id }) { event -> EventPanel(event, page == 0, false, ::act) }
+                if (page == 0) {
+                    if (mine.isEmpty()) items(events.drop(1)) { e ->
+                        Surface(onClick = { act(e.id, "detail") }, shape = Round, color = Color.White) {
+                            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Image(painterResource(R.drawable.book), null,
+                                    Modifier.size(68.dp, 62.dp).clip(RoundedCornerShape(14.dp)), contentScale = ContentScale.Crop)
+                                Column(Modifier.weight(1f)) {
+                                    Text(e.title, fontWeight = Bold, fontSize = 17.sp)
+                                    Text("Bisiklet  ·  30 km", color = Grey, fontSize = 14.sp)
+                                }
+                                Text("→", color = Green, fontSize = 22.sp)
+                            }
+                        }
+                    } else item {
+                        Column(Modifier.fillMaxWidth().background(Pine, Round).padding(18.dp)) {
+                            Text("Tüm etkinliklerim", color = Lime, fontWeight = Bold)
+                            Text(km(mine.sumOf { it.progress }) + " km  ·  " + mine.sumOf { it.earned } +
+                                " puan kazanıldı\n" + mine.sumOf { it.given } + " puan bağışlandı", color = Color.White)
+                        }
+                    }
+                    item { TextButton({ navigate(1) }, Modifier.fillMaxWidth()) { Text("Tüm etkinlikler  →") } }
+                }
+            }
+        }
+    }
+    if (mode == "menu") {
+        AlertDialog(onDismissRequest = { mode = "" }, title = { Text("Demo ayarları") }, text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                TextButton({ model.account = 1 - model.account; mode = "" }) {
+                    Text(if (model.account == 0) "Mert’e geç" else "Ayşe’ye geç")
+                }
+                HorizontalDivider()
+                scenes.forEachIndexed { i, t ->
+                    TextButton({ scene = i; mode = "reset" }) { Text(t) }
+                }
+                TextButton({ model.failNext = !model.failNext; mode = "" }) {
+                    Text(if (model.failNext) "Deneme hatasını kapat" else "Sonraki işlemde hata göster")
+                }
+            }
+        }, confirmButton = { TextButton({ mode = "" }) { Text("Kapat") } })
+    } else if (mode == "reset") {
+        AlertDialog(onDismissRequest = { mode = "" }, title = { Text(scenes[scene]) },
+            text = { Text("Yerel denemeler silinip bu örnek yüklensin mi?") },
+            confirmButton = { Button({ model.load(scene); navigate(0) }) { Text("Örneği yükle") } },
+            dismissButton = { TextButton({ mode = "" }) { Text("Vazgeç") } })
+    } else if (mode == "join") {
+        LaunchedEffect(selected) {
+            if (model.failNext) {
+                model.failNext = false
+                notice = "Katılım kaydedilemedi. Yeniden dene."
+            } else {
+                model.join(selected)
+                navigate(0)
+                notice = "Katıldın. İlk mesafeni kaydedebilirsin."
+            }
+            mode = ""
+        }
+    } else if (mode == "give" || mode == "record") {
+        val e = events.first { it.id == selected }
+        AmountSheet(e, model, mode == "give", dismiss = { mode = "" },
+            history = { navigate(2) }, saved = { navigate(0); notice = it })
+    }
+}
+
+@Composable
+private fun EventPanel(e: Event, active: Boolean, detail: Boolean, action: (String, String) -> Unit) {
+    val run = e.sport == "running"
+    val focus = active && e.joined
+    val canGive = e.available > 0 && e.sponsors.isNotEmpty()
+    val canMove = e.progress < e.goal
+    val full = Modifier.fillMaxWidth()
+    val button = full.heightIn(min = 50.dp)
+    Surface(shape = Round, color = Color.White) {
+        Column {
+            Box {
+                Image(painterResource(if (run) R.drawable.lake else R.drawable.book), null,
+                    full.height(if (focus) 118.dp else 156.dp), contentScale = ContentScale.Crop)
+                Text(if (run) "Koşu" else "Bisiklet", Modifier.padding(14.dp)
+                    .background(Color.White, Round).padding(horizontal = 12.dp, vertical = 5.dp),
+                    color = Green, fontSize = 13.sp, fontWeight = Bold)
+            }
+            Column(full.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column {
+                    Text(e.title, Modifier.semantics { heading() }, fontSize = 23.sp,
+                        lineHeight = 29.sp, fontWeight = Bold, letterSpacing = (-0.5).sp)
+                    Text(e.ngo, color = Green, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                }
+                if (!focus || detail) {
+                    Text(e.description, fontSize = 15.sp, lineHeight = 21.sp, color = Grey)
+                    Text("Kişi başı ${km(e.goal)} km  ·  ${e.rate} puan/km", fontSize = 15.sp, fontWeight = Bold)
+                }
+                if (detail) {
+                    Text((if (run) "14 Haz" else "15 Haz") + " – " + e.end + "\n" + e.place +
+                        "  ·  ${e.participants} katılım", color = Grey, fontSize = 14.sp)
+                    Text("Bu etkinlikteki puanlarını yalnızca bu STK’ya bağışlayabilirsin.", color = Grey, fontSize = 14.sp)
+                } else if (!focus) Text("Bitiş · " + e.end, color = Grey, fontSize = 14.sp)
+                if (focus) {
+                    Column(full.background(Mist, RoundedCornerShape(14.dp)).padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("${km(e.progress)} / ${km(e.goal)} km", fontSize = 22.sp, fontWeight = Bold)
+                        LinearProgressIndicator(progress = { e.progress.toFloat() / e.goal },
+                            modifier = full.height(8.dp), color = Green, trackColor = Color(0xFFD9E6DB))
+                        Text(if (canMove) "${km(e.goal - e.progress)} km kaldı" else "Hedef tamamlandı", color = Grey)
+                    }
+                    Text("${e.available} puan  ·  ${tl(e.available * 10)}", fontWeight = Bold, fontSize = 19.sp)
+                }
+                if (e.sponsors.isEmpty()) Text("Sponsor bekleniyor. Puanların korunur.", color = Color(0xFF87430D), fontSize = 14.sp)
+                else if (detail || focus) Text("Sponsor · " + e.sponsors.first(), color = Grey, fontSize = 14.sp)
+                if (!active || !e.joined) {
+                    Button({ action(e.id, if (detail) "join" else "detail") }, button,
+                        shape = RoundedCornerShape(14.dp)) {
+                        Text(when { detail -> "Etkinliğe katıl"; e.joined -> "İlerlemeyi gör"; else -> "Etkinliği incele  →" },
+                            fontWeight = Bold, fontSize = 16.sp)
+                    }
+                } else {
+                    if (canGive) Button({ action(e.id, "give") }, button, shape = RoundedCornerShape(14.dp)) {
+                        Text("Puan bağışla", fontWeight = Bold)
+                    }
+                    if (canMove) {
+                        if (canGive) OutlinedButton({ action(e.id, "record") }, button, shape = RoundedCornerShape(14.dp)) {
+                            Text("Mesafe kaydet")
+                        } else Button({ action(e.id, "record") }, button, shape = RoundedCornerShape(14.dp)) {
+                            Text("Mesafe kaydet", fontWeight = Bold)
+                        }
+                    } else TextButton({ action(e.id, "history") }, full) { Text("Geçmişi gör") }
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun History(entry: Entry) {
-    Surface(shape = Round, color = Color.White) {
-        Column(Modifier.fillMaxWidth().padding(18.dp)) {
-            Text(entry.at.take(10).split("-").reversed().joinToString(".") + "  ·  UTC", color = Grey, fontSize = 12.sp)
-            Text(entry.title, fontWeight = Bold)
-            Text(entry.detail, color = Grey, fontSize = 14.sp)
-            Text(if (entry.donated) "${entry.points} puan bağışladın" else "+${entry.points} puan kazandın",
-                color = Green, fontWeight = Bold)
+private fun AmountSheet(e: Event, model: LocalDemo, give: Boolean, dismiss: () -> Unit,
+                        history: () -> Unit, saved: (String) -> Unit) {
+    var value by rememberSaveable { mutableStateOf("") }
+    var step by rememberSaveable { mutableIntStateOf(0) }
+    var error by rememberSaveable { mutableStateOf("") }
+    val n = if (give) value.toLongOrNull()?.takeIf { it in 1..e.available } else metres(value)
+    val full = Modifier.fillMaxWidth()
+    val valid = n != null && (!give || model.canFund(e.id, n))
+    ModalBottomSheet(onDismissRequest = dismiss, containerColor = Color.White,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(full.imePadding().verticalScroll(rememberScrollState()).padding(22.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(when { step == 2 -> "Bağış kaydedildi"; step == 1 -> "Bağışını incele"
+                give -> "Puan bağışı"; else -> "Mesafe kaydet" }, fontWeight = Bold, fontSize = 25.sp)
+            Text(e.title + "\n" + e.ngo, fontWeight = Bold)
+            if (step == 2) {
+                Text("Senin katkın · " + tl(value.toLong() * 10), color = Green, fontWeight = Bold, fontSize = 21.sp)
+                Text("Etkinlik toplamı · " + tl(model.used(e.id)))
+                Text("Gerçek ödeme yapılmaz.", color = Grey)
+                Button(history, full) { Text("Geçmişi gör") }
+                TextButton({ saved("") }, full) { Text("Bugüne dön") }
+            } else {
+                if (step == 0) {
+                    if (give) TextButton({ value = e.available.toString() }) { Text("Tümünü seç · ${e.available} puan") }
+                    else Text("Hedefe ${km(e.goal - e.progress)} km kaldı.", color = Grey)
+                    OutlinedTextField(value, { if (it.length <= 10) { value = it; error = "" } }, full, singleLine = true,
+                        isError = value.isNotEmpty() && !valid, label = { Text(if (give) "Puan" else "Mesafe (km)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = if (give) KeyboardType.Number else KeyboardType.Decimal))
+                }
+                if (n != null && valid) {
+                    val counted = minOf(n, e.goal - e.progress)
+                    Text(if (give) "$n puan = ${tl(n * 10)} · ${e.available - n} puan kalacak."
+                        else "${km(counted)} km hedefe sayılacak. Tahmini ${counted * e.rate / 1000} puan.",
+                        full.background(Mist, RoundedCornerShape(12.dp)).padding(14.dp))
+                } else if (value.isNotEmpty()) {
+                    Text(if (!give) "0,001 ile 200 km arasında bir mesafe gir."
+                        else if (n == null) "1 ile ${e.available} arasında tam puan gir."
+                        else "Sponsor bütçesi yetersiz. Puanların korunuyor.", color = MaterialTheme.colorScheme.error)
+                }
+                if (give) Text("Sponsor bütçesinden karşılanır. Gerçek ödeme yapılmaz.", color = Grey)
+                if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
+                Button(onClick = {
+                    if (n != null && step < 2) {
+                        if (give && step == 0) step = 1
+                        else if (model.failNext) {
+                            model.failNext = false
+                            error = "İşlem kaydedilemedi. Tekrar dene."
+                        } else if (give) {
+                            if (model.give(e.id, n)) step = 2 else error = "Bağış kaydedilemedi."
+                        } else {
+                            step = 2
+                            saved("Mesafe kaydedildi · +${model.record(e.id, n)} puan")
+                        }
+                    }
+                }, enabled = valid, modifier = full.heightIn(min = 50.dp), shape = RoundedCornerShape(14.dp)) {
+                    Text(if (!give) "Kaydet" else if (step == 1) "$value puan bağışla" else "Bağışı incele")
+                }
+                TextButton({ if (step == 1) step = 0 else dismiss() }, full) {
+                    Text(if (step == 1) "Düzenle" else "Vazgeç")
+                }
+            }
         }
     }
-}
-
-@Composable
-private fun AmountDialog(event: Event, donation: Boolean, enabled: Boolean, dismiss: () -> Unit, submit: (Command) -> Unit) {
-    var value by rememberSaveable { mutableStateOf(if (donation) event.available.toString() else "") }
-    val amount = if (donation) value.toLongOrNull()?.takeIf { it in 1..event.available } else metres(value)
-    AlertDialog(
-        onDismissRequest = dismiss,
-        title = { Text(if (donation) "Bağışı onayla" else "Mesafe kaydet", fontWeight = Bold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(event.title, fontWeight = Bold)
-                Text(event.ngo)
-                Text(if (donation) "Bu etkinlikten kalan ${event.available} puanın var."
-                     else "Yalnızca hedefe kalan mesafe puan kazandırır.")
-                OutlinedTextField(value, { if (it.length <= 12) value = it }, singleLine = true,
-                    label = { Text(if (donation) "Puan" else "Mesafe (km)") },
-                    isError = value.isNotEmpty() && amount == null,
-                    keyboardOptions = KeyboardOptions(keyboardType = if (donation) KeyboardType.Number else KeyboardType.Decimal))
-                if (amount == null && value.isNotEmpty()) Text(
-                    if (donation) "1 ile ${event.available} arasında tam puan gir."
-                    else "0,001 ile 200 km arasında bir mesafe gir.", color = MaterialTheme.colorScheme.error)
-            }
-        },
-        confirmButton = {
-            Button(onClick = {
-                if (amount != null) submit(if (donation) Command.donation(event.id, amount)
-                    else Command.activity(event.id, amount))
-            }, enabled = enabled && amount != null) {
-                Text(if (donation) "Bağışı onayla" else "Kaydet")
-            }
-        },
-        dismissButton = { TextButton(dismiss) { Text("Vazgeç") } }
-    )
 }

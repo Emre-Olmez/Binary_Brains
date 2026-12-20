@@ -21,6 +21,7 @@ android {
             matchingFallbacks += "debug"
         }
     }
+    sourceSets["debug"].res.directories.add("src/demo/res")
     // Run demo client tests with the project's locked Robolectric debug runtime.
     sourceSets["testDebug"].kotlin.directories.addAll(listOf("src/demo/java", "../../../tests/android/rota"))
     compileOptions {

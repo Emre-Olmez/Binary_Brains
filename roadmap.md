@@ -310,7 +310,7 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 
 <!-- sync:A -->
 - [P0-A](docs/changes/P0-A/001.md) · **sürüyor** — P0-A.01 ve P0-A.02 tamamlandı. P0-A.03 için derleme, Lint ve birim testleri geçti. Emülatör provası yavaş internet nedeniyle ertelendi, sonraki adım roadmap'teki bekleyen indirme notunda.
-- [P1-A](docs/changes/P1-A/001.md) · **sürüyor** — P1-A.01–02 için ayrı Rota APK’sı Android 14 cihazda açıldı. P0-X, gerçek API v1 eşitlemesi ve P1-A.03 açık. Demo faz kapatmaz.
+- [P1-A](docs/changes/P1-A/002.md) · **sürüyor** — P1-A.01–02 arayüz provası çevrimdışı APK ile yapılabilir. P0-X, gerçek API eşitlemesi, ödeme teyidi ve P1-A.03 açık.
 <!-- /sync:A -->
 
 ### B · Backend
