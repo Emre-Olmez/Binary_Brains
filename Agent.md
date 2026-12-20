@@ -158,7 +158,7 @@ Henüz kayıt yok.
 ### B · Backend
 
 <!-- sync:B -->
-Henüz kayıt yok.
+- [P0-B](docs/changes/P0-B/001.md) · **sürüyor** — infra/api/compose.yaml içinde api-sdk kapsayıcısı, merkezi NuGet sürümleri, EF araç bildirimi ve bağımlılık kilitleri var.
 <!-- /sync:B -->
 
 ### C · Saat
