@@ -169,5 +169,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/004.md) · **sürüyor** — Proje araçları Docker içinde çalışır. docs status görevleri ve bağımlılıkları, docs gate fazın kayıt durumunu JSON ile verir. Geçit yalnız izinli olayları işler. Ürün ve cihaz kanıtı ayrıca gerekir.
+- [P0-X](docs/changes/P0-X/005.md) · **sürüyor** — docs sync görev işaretini son kayıttan üretir. docs check yalnız [ ] ve [x] kabul eder, kaydı olmayan görevin işaretli adımını reddeder. docs status her görev için done_steps ve next_step verir.
 <!-- /sync:X -->

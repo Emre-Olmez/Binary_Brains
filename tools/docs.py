@@ -17,6 +17,10 @@ STATES = ("planlandı", "sürüyor", "engelli", "tamamlandı")
 FIELDS = ("Durum", *DOCS.values(), "Kanıt")
 TASK = r"P[0-9]+-[ABCX]"
 RECORD = re.compile(rf"docs/changes/({TASK})/([0-9]{{3}})\.md")
+# Task and step rows carry a "Bitti" cell right after their ID.
+MARKED_ROW = re.compile(r"^\| (P[0-9]+-[^|\s]+) \| ([^|]*?) \|", re.MULTILINE)
+TASK_ROW = re.compile(rf"^\| ({TASK}) \| [^|]*? \|", re.MULTILINE)
+DONE, OPEN = "[x]", "[ ]"
 
 
 class DocError(ValueError):
@@ -57,7 +61,33 @@ def task_steps(roadmap, ids):
     return steps
 
 
-def phase_status(steps, latest):
+def is_done(task, latest):
+    return task in latest and latest[task][2]["Durum"] == "tamamlandı"
+
+
+def step_marks(roadmap, steps, latest):
+    """Read the hand-set step markers. A checked step needs a task record."""
+    marks = dict(MARKED_ROW.findall(roadmap))
+    expected = {key for task, items in steps.items() for key in (task, *items)}
+    require(set(marks) == expected, "Bitti sütunu yalnız görev ve adım satırlarında olmalı")
+    for key, mark in marks.items():
+        require(mark in (DONE, OPEN), f"{key}: Bitti sütunu `{OPEN}` veya `{DONE}` olmalı")
+    for task, items in steps.items():
+        for step in items:
+            require(marks[step] == OPEN or task in latest,
+                    f"{step}: işaretli adım için {task} görev kaydı gerekli")
+    return {step: marks[step] == DONE for items in steps.values() for step in items}
+
+
+def mark_tasks(roadmap, latest):
+    """Task markers are derived from the latest record, so sync owns them."""
+    def mark(match):
+        task = match.group(1)
+        return f"| {task} | {DONE if is_done(task, latest) else OPEN} |"
+    return TASK_ROW.sub(mark, roadmap)
+
+
+def phase_status(steps, latest, marks):
     """Gate against current records, including regressions in earlier phases."""
     phases = {}
     previous = None
@@ -67,7 +97,12 @@ def phase_status(steps, latest):
         for lane in LANES:
             task = f"{phase}-{lane}"
             _, path, row = latest.get(task, (0, None, {"Durum": "planlandı"}))
-            entries[task] = {"state": row["Durum"], "record": path, "steps": steps[task]}
+            done = [step for step in steps[task] if marks[step]]
+            entries[task] = {
+                "state": row["Durum"], "record": path, "steps": steps[task],
+                "done_steps": done,
+                "next_step": next((s for s in steps[task] if not marks[s]), None),
+            }
         pending = [task for task in entries if entries[task]["state"] != "tamamlandı"]
         phases[phase] = {
             "previous_phase": previous,
@@ -191,8 +226,9 @@ def run(args):
     ids = tasks(texts["roadmap.md"])
     steps = task_steps(texts["roadmap.md"], ids)
     latest = load_records(ids)
+    marks = step_marks(texts["roadmap.md"], steps, latest)
     if args.command in ("status", "gate"):
-        phases = phase_status(steps, latest)
+        phases = phase_status(steps, latest, marks)
         if args.command == "status":
             print(json.dumps({"phases": phases}, ensure_ascii=False))
             return 0
@@ -201,6 +237,7 @@ def run(args):
         return 0 if phases[args.phase]["complete"] else 1
     rendered = {name: render(texts[name], field, ids, latest)
                 for name, field in DOCS.items()}
+    rendered["roadmap.md"] = mark_tasks(rendered["roadmap.md"], latest)
     check_links({**rendered, "AGENTS.md": read(ROOT / "AGENTS.md")})
     changed = [name for name in DOCS if rendered[name] != texts[name]]
     if args.command == "sync":
