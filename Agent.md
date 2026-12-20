@@ -170,5 +170,5 @@ Henüz kayıt yok.
 ### X · Entegrasyon
 
 <!-- sync:X -->
-- [P0-X](docs/changes/P0-X/007.md) · **sürüyor** — tests/e2e/P0/scenario.py aynı iki hatalı örneği kabul etmemek için süre, metre, UTC, kaynak, kimlik ve ACK değerlerini ortak senaryoya göre denetler.
+- [P0-X](docs/changes/P0-X/007.md) · **sürüyor** — tests/e2e/P0/scenario.py yanlış birimi, eksik revizyonu ve istemci puanını reddeder. API gövdeleri ayrı ayrı OpenAPI şemalarına göre denetlenir.
 <!-- /sync:X -->

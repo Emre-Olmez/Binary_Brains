@@ -45,10 +45,23 @@ def validate(stage):
 
     spec = json.loads(load("/http/openapi.yaml"))
     require_equal(spec["openapi"], "3.1.2", "OpenAPI version")
+    responses = spec["paths"]["/v1/organizations/{id}"]["get"]["responses"]
+    for code in ("200", "401", "403"):
+        media = "application/json" if code == "200" else "application/problem+json"
+        content = responses[code]["content"][media]
+        response = json.loads(load(f"/http/examples/organization-{code}.json"))
+        require_equal(response, content["example"], f"HTTP {code}")
+        schema = {"components": spec["components"], **content["schema"]}
+        Draft202012Validator.check_schema(schema)
+        Draft202012Validator(schema).validate(response)
+        if code != "200":
+            require_equal(response["status"], int(code), "problem status")
+    print("OK OpenAPI organization examples 200, 401, 403")
     http = spec["components"]["schemas"]["Activity"]
     watch = json.loads(load("/watch/activity-v1.schema.json"))
     examples = [json.loads(load(f"/{side}/examples/activity-v1.json")) for side in ("watch", "http")]
     check_pair(*examples)
+    check_ack(json.loads(load("/watch/examples/ack-v1.json")))
     if stage == "deliveries":
         events = [json.loads(load(f"/state/{name}.json")) for name in ("first", "retry")]
         check_pair(*events)
@@ -58,6 +71,13 @@ def validate(stage):
         validator = Draft202012Validator(schema)
         for event in examples:
             validator.validate(event)
+        for key in ("revision", "distanceMeters", "durationSeconds", "source"):
+            if validator.is_valid({k: v for k, v in EXPECTED.items() if k != key}):
+                raise ValueError(f"Contract accepted missing {key}")
+        for change in ({"revision": 0}, {"durationSeconds": 0}, {"distanceMeters": -1},
+                       {"source": "manual"}, {"points": 30}):
+            if validator.is_valid({**EXPECTED, **change}):
+                raise ValueError("Invalid source, units, revision or client-supplied points")
     print(f"OK {stage} / two schemas / 3000 m / 1200 s / UTC / demo")
 
 
