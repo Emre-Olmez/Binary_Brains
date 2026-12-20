@@ -173,5 +173,5 @@ Bu bölüm görev kayıtlarından üretilir. Kaydı olmayan işler henüz doğru
 <!-- sync:X -->
 - [P0-X](docs/changes/P0-X/009.md) · **sürüyor** — verify.ps1 android aşaması JUnit raporunda iki Android düzeyini arar ve telefonun ACK'sini simülatöre geri verir. Aynı anda ikinci bir Gradle koşusu başlatılmaz.
 - [P1-X](docs/changes/P1-X/001.md) · **sürüyor** — Yeni ana sayfa yalnız sentetik veri kullanır. Aynı tarayıcıda rol değiştirilebilir. Önceki sunuculu arayüz connected.html yolunda korundu. Telefonla eşitleme yok.
-- [P2-X](docs/changes/P2-X/001.md) · **sürüyor** — Katılımcı görünümü puan, kurum görünümü dönem karşılığı gösterir. Örnek bağışın puanları mevcut sponsor taahhütlerinden sırayla ayrılır. Tarayıcı ve Android birbirinden bağımsızdır.
+- [P2-X](docs/changes/P2-X/002.md) · **sürüyor** — Tarayıcı başlığı, manifest ve panel simgesi MoveFor oldu. Harita yalnız önceden tanımlanmış hedefle açılır. Telefon veya tarayıcı konumu iş kaydına ve harita isteğine eklenmez.
 <!-- /sync:X -->

@@ -137,7 +137,7 @@ function render(){
  })
  app.querySelector('nav .active')?.setAttribute('aria-current','page')
  if($('#create'))preview()
- document.title='rota · '+actor.name+' · '+(detail?'Etkinlik detayı':menu().find(i=>i[0]===page)?.[2]||'Etkinlik oluştur')
+ document.title='MoveFor · '+actor.name+' · '+(detail?'Etkinlik detayı':menu().find(i=>i[0]===page)?.[2]||'Etkinlik oluştur')
 }
 function go(to,id=''){
  detail=id;page=to;selected='';filter='';index=0
@@ -255,7 +255,7 @@ document.addEventListener('click',ev=>{
  }else if(a==='as'){
  actor=byId(id);modal.close();history.replaceState(null,'','?as='+id);go('home')
  }else if(a==='help'){
- popup('Rota rehberi',`<div class="stack"><p>Etkinliğe katılmak ücretsizdir. Katılımcılar mesafe kaydettikçe puan kazanır. Her puan, sponsor bütçesinden 10 kuruşa karşılık gelir.</p><p>Demo ayarlarında rolü değiştirerek aynı etkinliği katılımcı, STK ve firma gözünden inceleyebilirsin.</p>${btn('demo','Demo ayarları','primary')}</div>`)
+ popup('MoveFor rehberi',`<div class="stack"><p>Etkinliğe katılmak ücretsizdir. Katılımcılar mesafe kaydettikçe puan kazanır. Her puan, sponsor bütçesinden 10 kuruşa karşılık gelir.</p><p>Demo ayarlarında rolü değiştirerek aynı etkinliği katılımcı, STK ve firma gözünden inceleyebilirsin.</p>${btn('demo','Demo ayarları','primary')}</div>`)
  }else if(a==='feed'){
  popup('Bildirimler',`<div class="stack">${offers.filter(r=>r.status==='pending').map(r=>btn('offer:'+r.id,esc(event(r.eventId).title)+' · Bekleyen teklif','','send')).join('')||blank('Bekleyen teklif yok.')}</div>`)
  }else if(a==='go'){
@@ -293,7 +293,7 @@ document.addEventListener('click',ev=>{
  }
  if(a!=='menu')$('#rail')?.classList.remove('open')
 })
-modal.addEventListener('close',()=>focusBefore?.focus({preventScroll:true}))
+modal.addEventListener('close',()=>{if(!modal.open)modal.querySelector('.destination')?.replaceChildren();focusBefore?.focus({preventScroll:true})})
 window.addEventListener('keydown',e=>{if(e.key==='Escape')$('#rail')?.classList.remove('open')})
 window.addEventListener('storage',e=>{
  if(e.key===localKey&&e.newValue){db=JSON.parse(e.newValue);modal.close();go('home')}

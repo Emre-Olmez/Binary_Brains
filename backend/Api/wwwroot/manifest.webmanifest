@@ -1,14 +1,19 @@
 {
-  "name": "rota · Hareket et, iyiliğe dönüştür",
-  "short_name": "rota",
+  "name": "MoveFor",
+  "short_name": "MoveFor",
+  "description": "Hareket et, iyiliğe dönüştür",
   "lang": "tr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#F5F8F3",
-  "theme_color": "#F5F8F3",
+  "theme_color": "#103E36",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "/mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }

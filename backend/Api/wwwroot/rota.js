@@ -39,7 +39,8 @@ const money=v=>tl(v).replace(' TL',' <small>TL</small>')
 const blank=(msg,act='')=>`<div class="empty">${icon('leaf')}<strong>${msg}</strong>${act}</div>`
 const meter=(a,b)=>`<progress aria-label="Kullanım" max="${b||1}" value="${a}"></progress>`
 const percentage=(a,b)=>b?'%'+num(Math.round(1000*a/b)/10):'Sponsor bekleniyor'
-const logo=`<span class="logo"><img src="mark.svg" alt="">rota</span>`
+const wordmark=src=>`<span class="logo"><img src="${src}" alt="">MoveFor</span>`
+const logo=wordmark('mark.svg?v=2')
 const query=new URLSearchParams(location.search)
 let actor=byId(query.get('as'))||users[2], page='home', detail='', days=7, filter='', selected='', index=0, failNext=false
 let ngo,firm,mobile,mine,offers,donations,focusBefore,timer,prevScroll=0
@@ -65,13 +66,13 @@ function shell(body){
  const actions=ngo?btn('go:create','Etkinlik oluştur','primary','plus'):btn('go:events','Etkinlikleri keşfet','primary','flag')
  const title=detail?esc(event(detail).title):page==='create'?'Etkinlik oluştur':menu().find(m=>m[0]===page)[2]
  return `<aside id="rail">
- <div class="brand">${logo}${btn('menu',icon('close'),'bare hideWide')}</div>
+ <div class="brand">${wordmark('mark-inverse.svg')}${btn('menu',icon('close'),'bare hideWide')}</div>
  <div class="org">${stampIcon(ngo?'leaf':'site')}<div><strong>${esc(actor.name)}</strong><small>${ngo?'STK paneli':'Firma paneli'}</small></div></div>
  <div class="eyebrow">Yönetim</div><nav>${nav()}</nav>
  <div class="railFoot">${btn('help','Yardım','', 'help') }${btn('demo','Demo ayarları','', 'settings')}</div>
  <div class="contours"></div></aside>
  <div class="desk">
- <header class="top"><div class="row">${btn('menu',icon('menu'),'bare hideWide')}<span class="crumb">${ngo?'STK':'Firma'} paneli</span>${icon('right')}<b>${detail?'Etkinlik detayı':title}</b></div>
+ <header class="top"><div class="row">${btn('menu',icon('menu'),'bare hideWide')}${logo}<span class="crumb">${ngo?'STK':'Firma'} paneli</span>${icon('right')}<b>${detail?'Etkinlik detayı':title}</b></div>
  <div class="row">${btn('demo','Demo','demobtn')}${btn('feed',icon('bell')+(offers.some(r=>r.status==='pending')?'<i></i>':''),'bare bell')}
  ${btn('account',`<span class="avatar">${initials(actor.name)}</span>${icon('down')}`,'bare switch')}</div></header>
  <main><div class="heading"><div>${detail||page==='create'?btn('go:events','Etkinlikler','link','back'):''}<h1>${title}</h1>${page==='home'&&!detail?'<p>15 Haziran 2026, Pazartesi</p>':''}</div>
@@ -215,6 +216,41 @@ function report(){
  <div class="stats">${kpi('people','sage','Örneklem',group.length)}${kpi('clock','gold','Medyan tempo',Math.floor(median/60)+' dk '+median%60+' sn/km')}${kpi('flag','violet','Tamamlama','%'+Math.floor(100*group.filter(i=>i%3).length/group.length))}</div>
  <p>Bu özet sentetik parkur verisinden hesaplanır. Katılımcı kayıtları kullanılmaz.</p></section>`
 }
+const destinations = [
+ {name:'Çendik Plajı', lat:37.692108, lon:30.185003},
+ {name:'Burdur Müzesi', lat:37.719479, lon:30.286228},
+ {name:'Salda Gölü Tabiat Parkı', lat:37.520758, lon:29.681522}
+]
+function destinationMap(place,box){
+ const current=()=>modal.open && box.isConnected
+ const unavailable=()=>{ if(current())box.textContent='Konum kullanılamıyor. Aktivite haritasız devam ediyor.' }
+ if(!navigator.geolocation){unavailable();return}
+ const {lat,lon,name}=place
+ const show=(text)=>{
+  if(!current())return
+  const map='https://www.openstreetmap.org/export/embed.html?bbox='+[lon-.012,lat-.006,lon+.012,lat+.006].join(',')+'&layer=mapnik&marker='+lat+','+lon
+  box.innerHTML=`<div class="between"><div><small>Varış noktası</small><h3>${name}</h3></div>
+    <a href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}" target="_blank" rel="noopener noreferrer">Haritada aç ↗</a></div>
+    <iframe title="${name} haritası" src="${map}" allow="geolocation 'none'"></iframe><small>${text}</small>`
+ }
+ const denied=async error=>{
+  if(error.code!==1 && navigator.permissions){
+   try{
+    const access=await navigator.permissions.query({name:'geolocation'})
+    if(access.state==='granted'){show('Yaklaşık uzaklık alınamadı.');return}
+   }catch{}
+  }
+  unavailable()
+ }
+ navigator.geolocation.getCurrentPosition(({coords})=>{
+  if(!current())return
+  const rad=Math.PI/180
+  const a=Math.sin((lat-coords.latitude)*rad/2)**2+Math.cos(coords.latitude*rad)*Math.cos(lat*rad)*Math.sin((lon-coords.longitude)*rad/2)**2
+  const d=12742*Math.asin(Math.min(1,Math.sqrt(a)))
+  show(d<1?'Hedef yaklaşık 1 km içinde':'Kuş uçuşu yaklaşık '+num(Math.round(d))+' km')
+ },denied,{enableHighAccuracy:false,maximumAge:60000,timeout:12000})
+}
+
 function activity(id,mode){
  const e=event(id)
  if(!mobile||!joined(id,actor.id)||!e)return
@@ -228,8 +264,26 @@ function activity(id,mode){
   return
  }
  const next=(m,t,cls)=>btn('session:'+id+':'+m,t,cls)
- popup(mode==='paused'?'Duraklatıldı':mode==='run'?'Aktivite sürüyor':'Aktivite başlat',
- `<div class="stack"><h3>${esc(e.title)}</h3><p>Huawei Watch 5 · Simülasyon</p><div class="info">${sports[e.sport]} · 3 km örnek ölçüm</div>
- ${mode?next(mode==='paused'?'run':'paused',mode==='paused'?'Sürdür':'Duraklat','primary')+next('done','Bitir'):
- next('run','Başlat','primary')+btn('record:'+id,'Etkinlik için elle beyan')}</div>`)
+ const intro=`<h3>${esc(e.title)}</h3><p>Huawei Watch 5 · Simülasyon</p>`
+ if(!mode){
+  const fixed=e.location==='Burdur Gölü sahili'?destinations[0]:destinations.find(p=>p.name===e.location)
+  const target=fixed?'<p>Varış noktası · '+fixed.name+'</p>':
+   '<label>Örnek varış noktası<select id="destination">'+destinations.map((d,i)=>`<option value="${i}" ${i===(e.sport==='cycling'?1:0)?'selected':''}>${d.name}</option>`).join('')+'</select></label>'
+  popup('Aktivite başlat',`<div class="stack">${intro}${target}
+   <small>Konum izniyle hedef haritasını ve yaklaşık uzaklığı görebilirsin. Konumun saklanmaz. OpenStreetMap yalnızca seçilen hedefi alır.</small>
+   ${next('start','Başlat','primary')}${btn('record:'+id,'Etkinlik için elle beyan')}</div>`)
+  return
+ }
+ if(mode==='start'){
+  const place=destinations[Number($('#destination')?.value)]||destinations.find(p=>p.name===e.location)||destinations[0]
+  popup('Aktivite sürüyor',`<div class="stack">${intro}<div class="info"><h2>3 km</h2>${sports[e.sport]} · Örnek ölçüm</div>
+    <div class="stack destination">Konum izni bekleniyor…</div>
+    <div id="sessionControls" class="actions">${next('paused','Duraklat','primary')}${next('done','Bitir')}</div></div>`)
+  destinationMap(place,modal.querySelector('.destination'))
+ }else{
+  const paused=mode==='paused'
+  $('#modalTitle').textContent=paused?'Duraklatıldı':'Aktivite sürüyor'
+  $('#sessionControls').innerHTML=next(paused?'run':'paused',paused?'Sürdür':'Duraklat','primary')+next('done','Bitir')
+  $('#sessionControls button').focus()
+ }
 }

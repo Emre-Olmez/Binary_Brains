@@ -19,10 +19,10 @@ button:hover{background:#eff5ef}button:active{transform:scale(.985)}button:disab
 .row,.between,.top,.heading,.brand,.org,.logo,.meta,.callout,.actions{display:flex;align-items:center;gap:12px}
 .between,.heading,.top,.brand,.callout{justify-content:space-between}
 .between,.heading,.actions,.callout,.meta{flex-wrap:wrap}
-.logo{letter-spacing:-2px;font-weight:800;font-size:34px;gap:3px;line-height:1}
-.logo img{width:40px;border-radius:13px}
+.logo{font-weight:800;line-height:1}
+
 #rail{position:fixed;inset:0 auto 0 0;width:var(--rail);background:linear-gradient(165deg,#103e34,#0a322b);color:white;display:flex;flex-direction:column;padding:28px 17px 22px;isolation:isolate;overflow-y:auto;z-index:5}
-#rail .logo img{background:none}
+
 .brand{padding:0 9px}
 .org{margin:36px 0;padding:16px 7px;border-block:1px solid #ffffff20;gap:10px}
 .org .stamp{width:35px;height:35px;border-radius:11px;background:#ffffff16;color:#d7f798}
@@ -153,3 +153,28 @@ td:before{content:attr(data-label);color:var(--gray);text-align:left;font-weight
 
 @media(max-width:430px){.player nav button{min-width:0;padding-inline:1px;font-size:11px}}
 .desk .cards>.panel.pad{align-content:start}
+
+.logo{gap:7px;font-size:26px;letter-spacing:-1.2px;white-space:nowrap}
+.logo img{width:39px;height:39px;flex:none}
+#rail .logo img{width:36px;height:36px}
+.destination{font-size:14px;color:var(--gray)}
+.destination iframe{width:100%;height:clamp(160px,27vh,240px);border:0;border-radius:15px}
+.destination a{color:#14634f;font-weight:700;white-space:nowrap}
+#sessionControls button{flex:1}
+@media(max-width:420px){.player .logo{gap:5px;font-size:21px;letter-spacing:-1px}.player .logo img{width:30px;height:30px}.player .row{gap:4px}.player .bare{padding:3px}.player .demobtn{padding-inline:6px}}
+
+.top .logo{display:none;color:#103e36}
+@media(max-width:1040px){
+ .top .logo{display:flex;font-size:22px;letter-spacing:-1px;gap:5px}
+ .top .logo img{width:35px;height:35px}
+ .top .crumb,.top .row>.icon,.top .row>b{display:none}
+}
+@media(max-width:400px){
+ .top{padding-inline:8px}
+ .top .logo{font-size:18px;gap:4px}
+ .top .logo img{width:27px;height:27px}
+ .top .row{gap:2px}
+ .top .demobtn{padding-inline:6px}
+ .top .bare{padding:4px}
+ .top .switch .icon{display:none}
+}
