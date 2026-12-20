@@ -1,0 +1,298 @@
+{
+  "openapi": "3.1.2",
+  "info": {
+    "title": "Binary Brains demo HTTP v1",
+    "version": "1.0.0",
+    "description": "Docker demo only. All fields are required and non-null. P0 provides read-only organization access. The standalone Activity schema defines the interoperability fixture ahead of P1 ingestion."
+  },
+  "paths": {
+    "/v1/organizations/{id}": {
+      "get": {
+        "operationId": "getOrganization",
+        "description": "Read only the organization bound to the selected demo account. Repeating GET has no business side effects.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "example": "ngo-a"
+          }
+        ],
+        "security": [
+          {
+            "DemoAccount": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized organization",
+            "headers": {
+              "X-Trace-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Organization"
+                },
+                "example": {
+                  "id": "ngo-a",
+                  "kind": "ngo"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "headers": {
+              "X-Trace-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Demo"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "urn:bb:unauthorized",
+                  "title": "Unauthorized",
+                  "status": 401
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "headers": {
+              "X-Trace-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "urn:bb:forbidden",
+                  "title": "Forbidden",
+                  "status": 403
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "DemoAccount": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Demo-Account",
+        "description": "Synthetic account selector for isolated demo only. Not a production identity."
+      }
+    },
+    "schemas": {
+      "Organization": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ngo",
+              "company"
+            ]
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              401,
+              403
+            ]
+          }
+        }
+      },
+      "Activity": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schemaVersion",
+          "sessionId",
+          "revision",
+          "source",
+          "sport",
+          "startedAt",
+          "endedAt",
+          "distanceMeters",
+          "durationSeconds",
+          "eventId",
+          "ngoId"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "const": 1
+          },
+          "sessionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$",
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "phone",
+              "watch"
+            ]
+          },
+          "sport": {
+            "type": "string",
+            "enum": [
+              "running",
+              "walking",
+              "cycling"
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "distanceMeters": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Distance in whole metres",
+            "maximum": 2147483647
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Active duration in whole seconds",
+            "maximum": 2147483647
+          },
+          "eventId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$",
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          },
+          "ngoId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$",
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          }
+        },
+        "description": "P0 event fixture only. Times must be UTC. End is after start and active seconds cannot exceed elapsed seconds. Never trust a client-supplied award or organization.",
+        "examples": [
+          {
+            "schemaVersion": 1,
+            "sessionId": "session-037",
+            "revision": 1,
+            "source": "demo",
+            "sport": "running",
+            "startedAt": "2026-12-01T09:00:00Z",
+            "endedAt": "2026-12-01T09:20:00Z",
+            "distanceMeters": 3000,
+            "durationSeconds": 1200,
+            "eventId": "event-a",
+            "ngoId": "ngo-a"
+          }
+        ]
+      }
+    }
+  }
+}

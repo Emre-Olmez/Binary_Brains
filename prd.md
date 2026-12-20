@@ -171,7 +171,7 @@ Henüz kayıt yok.
 ### B · Backend
 
 <!-- sync:B -->
-Henüz kayıt yok.
+- [P0-B](docs/changes/P0-B/001.md) · **tamamlandı** — AC-14 ve AC-16 için Demo ortamında eksik oturum 401, yanlış kurum 403, yetkili kurum 200 alır. API puan üretmez. Log kesintisi erişimi değiştirmez.
 <!-- /sync:B -->
 
 ### C · Saat

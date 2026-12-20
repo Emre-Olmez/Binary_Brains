@@ -158,7 +158,7 @@ Henüz kayıt yok.
 ### B · Backend
 
 <!-- sync:B -->
-Henüz kayıt yok.
+- [P0-B](docs/changes/P0-B/001.md) · **tamamlandı** — Göç yetkisi uygulamadan ayrıldı. Yetki katalogdan okunur. API, ağ geçidine yalnız olay türü, servis, rastgele iz kimliği, seviye ve sonuç iletir.
 <!-- /sync:B -->
 
 ### C · Saat
