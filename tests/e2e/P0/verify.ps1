@@ -31,9 +31,8 @@ function Test-Deliveries {
         Invoke-Container run --rm @volumes $image enqueue
         # Each delivery starts in a fresh process. Deliberately drop the first ACK.
         foreach ($attempt in @('first','retry')) {
-            $payload = Invoke-Container run --rm @volumes $image send
-            $payload | docker run --rm -i @volumes --entrypoint python $image -c 'import pathlib,sys; pathlib.Path(sys.argv[1]).write_bytes(sys.stdin.buffer.read())' "/state/$attempt.json"
-            if ($LASTEXITCODE) { throw 'Delivery export failed' }
+            # Write inside the container. Windows PowerShell 5.1 can prepend a BOM to piped JSON.
+            Invoke-Container run --rm @volumes --entrypoint sh $image -c 'python tools/watch-sim/cli.py send > /state/$1.json' sh $attempt
         }
         Invoke-Container run --rm @volumes --entrypoint python $image /check/scenario.py deliveries
     } finally {
